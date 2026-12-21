@@ -98,18 +98,57 @@ Invoke-RestMethod -Uri http://127.0.0.1:8000/search -Method Post -ContentType "a
 
 ## Docker
 
-The Compose definition uses Linux containers and a named data volume. Its configuration has been validated. Container build and startup still need a working Docker engine. The container volume starts empty and is separate from the Windows cache.
+Use Docker Desktop with Linux containers. Run these commands from the project root. The API owns a named volume at `/data`. It starts empty and stays separate from the Windows cache. Streamlit calls the API over the Compose network. Only loopback ports 8000 and 8501 are published.
+
+### Build and initialize
 
 ```powershell
-docker compose build
+docker compose config --quiet
+docker compose build api
+docker compose build ui
 docker compose run --rm api hybrid-rag ingest
 docker compose run --rm api hybrid-rag index
-docker compose run --rm api hybrid-rag models encoder reranker generator
-docker compose run --rm api hybrid-rag index --dense
-docker compose up
 ```
 
-The last two initialization commands before startup are optional for keyword-only search. Stop with `docker compose down` to retain the data volume.
+For keyword search, continue to [Start and verify](#start-and-verify). For hybrid search, reranking and cited answers, first add the models and dense index to the same volume.
+
+```powershell
+docker compose run --rm api hybrid-rag models encoder reranker generator
+docker compose run --rm api hybrid-rag index --dense
+```
+
+### Start and verify
+
+```powershell
+docker compose up --detach --wait --wait-timeout 180
+docker compose ps
+Invoke-RestMethod -Uri http://127.0.0.1:8000/health
+Invoke-RestMethod -Uri http://127.0.0.1:8501/_stcore/health
+```
+
+The API must load the corpus and keyword index before Streamlit starts. Open [Streamlit](http://127.0.0.1:8501), select **Keyword** and search for `SQL JOIN`. With the optional assets in place, try the [cited comparison](#check-a-cited-answer).
+
+Stop with `docker compose down`. Run the startup commands again to reuse the volume. The API should report the same corpus fingerprint and passage count. Restart the API after changing an index.
+
+### Reuse the Windows page cache
+
+For a fresh volume, replace the online ingestion command with the following two commands. The first mounts only the cached pages read-only and copies them into the volume. The second rejects a mismatch with the reference snapshot. Continue with `docker compose run --rm api hybrid-rag index`.
+
+```powershell
+$cache = Join-Path $env:LOCALAPPDATA "HybridRAG\raw"
+docker compose run --rm -v "${cache}:/seed:ro" api python -c "import shutil; shutil.copytree('/seed', '/data/raw', copy_function=shutil.copyfile)"
+docker compose run --rm api hybrid-rag ingest --offline --lock configs/snapshot.json
+```
+
+### Optional certificate for the PyTorch download
+
+If the API build cannot verify the PyTorch certificate on a network with HTTPS inspection, use a trusted public CA certificate supplied by your organization. Keep the PEM file outside the project. Replace the API build command with the following block. BuildKit mounts the certificate for the CPU wheel installation only. It stays out of the image and running services.
+
+```powershell
+$env:PIP_CA_FILE = "C:\path\to\trusted-ca.pem"
+docker compose -f compose.yaml -f compose.ca.yaml build api
+Remove-Item Env:\PIP_CA_FILE
+```
 
 ## Verification
 

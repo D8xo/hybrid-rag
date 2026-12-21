@@ -2,19 +2,24 @@
 
 ## Resume here
 
-**Task 37 is ready for owner review.** 38 of the 40 roadmap items have local implementation and verification, plus the isolated compatibility task. The owner retains all version control and publication. The judgments from Tasks 19–22 need independent review before a new benchmark freeze.
+**Task 38 is ready for owner review.** 39 of the 40 roadmap items have local implementation and verification, plus the isolated compatibility task. The owner retains all version control and publication. The judgments from Tasks 19–22 need independent review before a new benchmark freeze.
 
-**Stopping point, 21 December 2026.** Streamlit verification is complete. The temporary services are stopped. See the [local comparison steps](README.md#check-a-cited-answer) and the screenshots in `runs/ui-check-2wip0tiz/` under the runtime directory. No retrieval logic, benchmark data or scores changed.
+**Stopping point, 21 December 2026.** Both [Docker services](README.md#docker) passed local verification. The isolated Compose project, test volume, image tags, temporary build directory and temporary certificate have been removed. Docker Desktop remains running. The Windows corpus and indexes are unchanged.
 
-**Next proposed task — 38.** Resume Docker verification after owner approval. Check the image build, clean startup, runtime storage and both services. No Docker work was done during Task 37.
+**Next proposed task — 39.** After owner approval, finish the frozen retrieval comparisons. Preserve the historical benchmark, per-query results, timings, confidence intervals and failures. No Task 39 work was done during Task 38.
 
 - Read the local project instructions in `AGENTS.md` before working. The owner alone handles version control and publication. Never access Git or GitHub, even for inspection.
 - Update this file as work proceeds. Keep machine-generated evidence distinct from human review.
 
 ### Final verification
 
+- Task 38 built separate Linux AMD64 API and UI images with Docker Engine 29.10.2. Both ran as UID 1000 and passed `pip check`. The network required a trusted public CA for the CPU PyTorch download. The [optional Compose override](compose.ca.yaml) provides a build-only secret. Verified the default and override configurations and the absence of the secret in both running services.
+- An empty volume produced `ready=false` and HTTP 503 on search. Offline ingestion with the snapshot lock rebuilt 250 cached pages into 11,781 passages and 41,855 BM25 terms. The passage file matched Windows byte for byte. The snapshot JSON matched after normalizing line endings. Both services passed their health checks. Removing and recreating the containers preserved the volume, corpus fingerprint and keyword response.
+- All 633,261 BM25 postings matched by term and passage ID. Of these, 25,764 weights across 69 terms differed by at most 3.56 × 10⁻¹⁵. Substituting the Windows `math.log1p` values in memory during a Linux rebuild reproduced the Windows index hash exactly. Six sample searches returned identical top-ten passage IDs in order. This check does not establish identical rankings for every query. No scoring logic changed.
+- The keyword-only Streamlit AppTest matched the API's three source links. With the Windows dense index and model files mounted read-only, all four ranking modes worked and the SQLite answer matched the cited passage at Hybrid rank 3. The Streamlit comparison returned the same quote and seven links. Model downloads and dense indexing inside Docker were not repeated. The host artifact and model checksums passed after cleanup. All 86 native tests passed with one existing Starlette/AnyIO warning.
+
 - Task 37 checked the Streamlit app against the live local FastAPI service with 11,781 passages. Streamlit AppTest exercised all four ranking modes, comparisons, two exact quotes, one abstention, no matches and blank input. The 26 link buttons matched the API and resolved to 18 distinct anchors across 12 cached pages with verified file hashes. External pages were not opened.
-- Chrome Headless Shell rendered the actual app with prefilled form submissions and live API responses. Inspected keyword search, a side-by-side SQLite comparison, a PostgreSQL answer at 390 pixels wide and an Airflow abstention. The interactive desktop connection was unavailable. Form interaction was tested separately with AppTest.
+- Chrome Headless Shell rendered the actual app with prefilled form submissions and live API responses. Inspected keyword search, a side-by-side SQLite comparison, a PostgreSQL answer at 390 pixels wide and an Airflow abstention. The interactive desktop connection was unavailable. Form interaction was tested separately with AppTest. Screenshots are in `runs/ui-check-2wip0tiz/` under the runtime directory.
 - Several SQLite passages shared the same URL. The quote came from Hybrid result 03. The UI now matches citations by chunk ID, marks the cited passage and places the answer above both lists. Plain text keeps Python comments and indentation intact. Repeated title prefixes are removed from section captions. All 86 tests passed with the existing Starlette/AnyIO warning.
 
 - Task 22 checked the original three question files, page ranks, results and snapshot against a separate [historical manifest](benchmarks/reference_manifest.json). The 250 cached sources reproduced 11,781 passages with 2,755 section anchors. All 47 quotes in the 70 recorded responses matched the BM25 replay. Of 20 unsupported cases, the system abstained 17 times. All three irrelevant quotes came from the seven cases about private technical environments.
@@ -55,7 +60,6 @@ The answer audit produced 44 verified quotations and 6 abstentions on 50 develop
 ### Remaining checks
 
 - Tasks 19–22. Draft reviews cover 50 development responses, 200 held-out retrieval results and 20 [unsupported responses](benchmarks/unanswerable_review.tsv). Independent judgments, adjudication of overlap and ambiguity, and a future freeze remain open. See the [integrity report](benchmarks/README.md#benchmark-integrity-and-freeze-decision). The runtime review files under `runs/` are `development-review.html`, `python-pandas-review.html`, `postgres-spark-airflow-review.html` and `unanswerable-review.html`.
-- Task 38. Docker Compose configuration validated. The local Docker Desktop engine was stopped, so the image build and container startup remain unverified.
 - Task 39. The core retrieval comparison is complete. Rewriting was evaluated on a five-question development pilot. No held-out rewrite scores or independent evidence-level recall are claimed.
 - The default Windows environment in the project contains the lightweight API and test dependencies. The separate integration environment in the default runtime folder under `compat-312` contains all extras. Both use the same source package. Keep all local environments and runtime data outside deliverables.
 
@@ -145,7 +149,7 @@ A check marks local implementation and verification. Open items have partial evi
 
 - [x] 36 (35) — Serve search, answers and health through FastAPI. Test schemas, validation and unavailable components.
 - [x] 37 (36) — Build the Streamlit interface. Verify search, answers, citations and mode comparison in a browser.
-- [ ] 38 (36, 37) — Package with Docker. Check clean startup, runtime storage, API and interface.
+- [x] 38 (36, 37) — Package with Docker. Check clean startup, runtime storage, API and interface.
 
 ### 9. Final evaluation and documentation
 

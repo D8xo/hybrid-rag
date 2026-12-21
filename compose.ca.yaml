@@ -1,0 +1,9 @@
+# Optional build-only trust bundle for networks that inspect the PyTorch download.
+services:
+  api:
+    build:
+      secrets:
+        - pip_ca
+secrets:
+  pip_ca:
+    file: ${PIP_CA_FILE:?Set PIP_CA_FILE to the absolute path of a trusted PEM CA certificate}
