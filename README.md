@@ -77,6 +77,18 @@ Run the client from a second terminal.
 
 Open [Streamlit](http://127.0.0.1:8501) or inspect [API documentation](http://127.0.0.1:8000/docs). Press Ctrl+C in each terminal to stop it. The UI reads `HYBRID_RAG_API` if you use a different API address.
 
+### Check a cited answer
+
+With the models and both indexes available, try this comparison in Streamlit.
+
+1. Enter `How should I bind values to a sqlite3 query safely?` and select **Hybrid**, **Answer with sources** and **3** results.
+2. Leave rewriting off, select **Compare with keyword search** and press **Search**.
+3. Match the rank on the answer link to the **Cited** passage in the Hybrid list. Expand **Full passage** if needed to find the exact quote. Several passages can share the same documentation link.
+
+The Keyword column always uses the original question. Compare rank and passage content across columns. Each ranking method uses its own score scale. If the model cannot select a supported quote, the app still shows the retrieved passages.
+
+### Check the API directly
+
 ```powershell
 Invoke-RestMethod -Uri http://127.0.0.1:8000/health
 Invoke-RestMethod -Uri http://127.0.0.1:8000/search -Method Post -ContentType "application/json" -Body '{"query":"What is an Airflow DAG?","mode":"bm25","k":3}'
@@ -101,7 +113,7 @@ The last two initialization commands before startup are optional for keyword-onl
 
 ## Verification
 
-Tests use small synthetic pages. Install all extras to include the Streamlit integration test. Once the local models and full indexes are ready, enable the opt-in native comparison.
+Tests use small synthetic pages. With the test, API and UI extras installed, run `.\.venv\Scripts\python.exe -B -m pytest -q tests/test_optional.py -k streamlit` to check form submission, comparison requests and citation mapping without downloading models. Once the local models and full indexes are ready, enable the opt-in native comparison.
 
 ```powershell
 $env:HYBRID_RAG_TEST_ML = "1"

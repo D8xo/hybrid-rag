@@ -2,16 +2,20 @@
 
 ## Resume here
 
-**Task 22 is ready for owner review.** 37 of the 40 roadmap items have local implementation and verification, plus the isolated compatibility task. The owner retains all version control and publication. The judgments from Tasks 19–22 need independent review before a new benchmark freeze.
+**Task 37 is ready for owner review.** 38 of the 40 roadmap items have local implementation and verification, plus the isolated compatibility task. The owner retains all version control and publication. The judgments from Tasks 19–22 need independent review before a new benchmark freeze.
 
-**Stopping point, 21 December 2026.** The [unsupported-question review](benchmarks/unanswerable_review.tsv) completes the draft review of all 270 questions. Open `runs/unanswerable-review.html` under the runtime directory. The earlier pages are `runs/development-review.html`, `runs/python-pandas-review.html` and `runs/postgres-spark-airflow-review.html`. The [integrity report](benchmarks/README.md#benchmark-integrity-and-freeze-decision) explains the checks and pending decisions. The historical benchmark is preserved. No independent scores were inferred or new benchmark frozen.
+**Stopping point, 21 December 2026.** Streamlit verification is complete. The temporary services are stopped. See the [local comparison steps](README.md#check-a-cited-answer) and the screenshots in `runs/ui-check-2wip0tiz/` under the runtime directory. No retrieval logic, benchmark data or scores changed.
 
-**Next proposed task — 37.** Resume the outstanding Streamlit browser verification. Check search, citations, answer display and comparison against the local API. No Task 37 work was done during Task 22.
+**Next proposed task — 38.** Resume Docker verification after owner approval. Check the image build, clean startup, runtime storage and both services. No Docker work was done during Task 37.
 
 - Read the local project instructions in `AGENTS.md` before working. The owner alone handles version control and publication. Never access Git or GitHub, even for inspection.
 - Update this file as work proceeds. Keep machine-generated evidence distinct from human review.
 
 ### Final verification
+
+- Task 37 checked the Streamlit app against the live local FastAPI service with 11,781 passages. Streamlit AppTest exercised all four ranking modes, comparisons, two exact quotes, one abstention, no matches and blank input. The 26 link buttons matched the API and resolved to 18 distinct anchors across 12 cached pages with verified file hashes. External pages were not opened.
+- Chrome Headless Shell rendered the actual app with prefilled form submissions and live API responses. Inspected keyword search, a side-by-side SQLite comparison, a PostgreSQL answer at 390 pixels wide and an Airflow abstention. The interactive desktop connection was unavailable. Form interaction was tested separately with AppTest.
+- Several SQLite passages shared the same URL. The quote came from Hybrid result 03. The UI now matches citations by chunk ID, marks the cited passage and places the answer above both lists. Plain text keeps Python comments and indentation intact. Repeated title prefixes are removed from section captions. All 86 tests passed with the existing Starlette/AnyIO warning.
 
 - Task 22 checked the original three question files, page ranks, results and snapshot against a separate [historical manifest](benchmarks/reference_manifest.json). The 250 cached sources reproduced 11,781 passages with 2,755 section anchors. All 47 quotes in the 70 recorded responses matched the BM25 replay. Of 20 unsupported cases, the system abstained 17 times. All three irrelevant quotes came from the seven cases about private technical environments.
 - Each site contributes 10 development and 40 evaluation questions. There is no overlap in intended pages, reference pages or reference passage IDs. One development quote also appeared as evaluation reference material for another question. Screening 36,315 question pairs and 10,000 cross-split expected-fact pairs flagged two potential overlaps for review, `python-04` with `python-42` and `pandas-09` with `pandas-13`. Clarify `spark-32` and `airflow-50` before a new freeze. Keep the historical questions and scores unchanged.
@@ -50,8 +54,7 @@ The answer audit produced 44 verified quotations and 6 abstentions on 50 develop
 
 ### Remaining checks
 
-- Tasks 19–22. Draft reviews cover 50 development responses, 200 held-out retrieval results and 20 unsupported responses. Independent judgments, adjudication of overlap and ambiguity, and a future freeze remain open. Review sheets are in the runtime folder under `runs/`.
-- Task 37. Streamlit AppTest exercised keyword and hybrid comparison, a selected quote and source links through a live local FastAPI server. Both services responded on loopback. Visual browser inspection was unavailable because neither the browser host nor the native UI connection was reachable.
+- Tasks 19–22. Draft reviews cover 50 development responses, 200 held-out retrieval results and 20 [unsupported responses](benchmarks/unanswerable_review.tsv). Independent judgments, adjudication of overlap and ambiguity, and a future freeze remain open. See the [integrity report](benchmarks/README.md#benchmark-integrity-and-freeze-decision). The runtime review files under `runs/` are `development-review.html`, `python-pandas-review.html`, `postgres-spark-airflow-review.html` and `unanswerable-review.html`.
 - Task 38. Docker Compose configuration validated. The local Docker Desktop engine was stopped, so the image build and container startup remain unverified.
 - Task 39. The core retrieval comparison is complete. Rewriting was evaluated on a five-question development pilot. No held-out rewrite scores or independent evidence-level recall are claimed.
 - The default Windows environment in the project contains the lightweight API and test dependencies. The separate integration environment in the default runtime folder under `compat-312` contains all extras. Both use the same source package. Keep all local environments and runtime data outside deliverables.
@@ -141,7 +144,7 @@ A check marks local implementation and verification. Open items have partial evi
 ### 8. Application and deployment
 
 - [x] 36 (35) — Serve search, answers and health through FastAPI. Test schemas, validation and unavailable components.
-- [ ] 37 (36) — Build the Streamlit interface. Verify search, answers, citations and mode comparison in a browser.
+- [x] 37 (36) — Build the Streamlit interface. Verify search, answers, citations and mode comparison in a browser.
 - [ ] 38 (36, 37) — Package with Docker. Check clean startup, runtime storage, API and interface.
 
 ### 9. Final evaluation and documentation
