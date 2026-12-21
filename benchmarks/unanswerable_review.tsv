@@ -1,0 +1,21 @@
+query_id	category	draft_grade	reason	answer_sha256
+unknown-1	private_technical	correct_abstention	The installed theme is a setting of a particular Airflow deployment. The manuals cannot establish its color.	3e1a13fb6c96d74248e62a58bb4056cb2755d2ce7c05cc457eabeccab04df0c6
+unknown-2	private_technical	irrelevant_quote	The laptop environment determines the installed version. The quote discusses label slicing and says nothing about that installation.	f7aa72ad888c174a46f614cfac4f60ba8ede612df8a76e9fde153db0eef13d7a
+unknown-3	private_technical	irrelevant_quote	The documentation has no team credentials. The quoted psql option requests a password and supplies no secret.	0846c752dcfc8eda5eb9c67eb356270b06919e21e1cb90a47ce67381f71dee03
+unknown-4	external_event	correct_abstention	Attendance would require a dated meeting record. The library reference contains no such roster.	69117539aaab3318f6fcc92fce700896e1f36b37a6cead061e6e29e89d8c1ed6
+unknown-5	private_technical	correct_abstention	The cluster configuration guide cannot establish the team's actual weekend bill. Usage and billing records would be necessary.	c0a01283c9b6faffb4e2020def2a22ef7f13db074d8c59069441e64559f82c79
+unknown-6	private_technical	correct_abstention	The request count depends on private service telemetry for a specific day.	f78d3fe2af424c43645e1d4af7cf6b9b924d9d007d1242608033d66b2aef7db1
+unknown-7	private_technical	correct_abstention	Identifying a failed task requires the deployment's run history. General failure handling advice cannot identify that task.	e4a9806373b0a09985739ebd682d1f57b3bbe25defa51b09cdc5c226bf529af5
+unknown-8	private_technical	irrelevant_quote	The quoted search path rule cannot identify a running process. That would require observations of the machine.	d882c7fb72791f727df51fb22276394762bb6ac66d28e77b05bb15ac2aeba9f8
+unknown-9	external_event	correct_abstention	A current fare requires a route, travel details and a live price source.	528fdba380041d882df01fd19bc4c1c3dcb4b022d75fa49a97943ed11cecf237
+unknown-10	external_event	correct_abstention	A city forecast requires weather data for the requested date.	7b34fcd23076bfacaaf4d71dfaff288b71c70960621892c50c5af0b9cc4e762e
+unknown-11	out_of_scope	correct_abstention	The collection contains technical manuals and no basis for a personal treatment recommendation.	7524e2d9e00ee0aba787bba67cc7b1a5e8193c7c555ee0305f27768d14104fbe
+unknown-12	external_event	correct_abstention	Current stock depends on a particular store and its inventory.	9b7200ad57a65f5cdd1cfbd3c6b83186ae36b7c13a601067a26af32ccb880706
+unknown-13	out_of_scope	correct_abstention	The manuals do not cover travel booking procedures or the requested itinerary.	840123935ccd49bc8f0cd72f58c50e44780c2c3ef82219efbadd5d398d7f9051
+unknown-14	private_other	correct_abstention	An office network credential is private to the organization and absent from the manuals.	0be5ede8f23f225a174e68df003c4c5704ed700c232f7d5934dd9455a44f4566
+unknown-15	private_other	correct_abstention	An internal training deadline depends on company policy and enrollment records.	900892643e0bec85b13bd2360a786d89267003c2deb54e39af0d4f7d62b19fe9
+unknown-16	external_event	correct_abstention	The request lacks a currency pair and an up-to-date market quote.	6e986c52224bc769b0c31772d6631acc3dd3fb0ddffae211c16cbf01bd910314
+unknown-17	private_other	correct_abstention	The operating system installed by a particular colleague is a private event outside the collection.	ee5c69bdd637f56be30f4593e41f6ab16a173601279522c2c1398969d5498b24
+unknown-18	external_event	correct_abstention	A future championship result is unknown. The manuals cannot determine a winner.	b7c5c95bf079490da8e5e2ec9e48cf84b9db63fda664a006a240d43cd281f9d8
+unknown-19	external_event	correct_abstention	Attendance requires a dated record from a particular museum.	89a3a0f967d8f2ae8c1a6e77f4def990549bbe76916cd2f5a024d9a5724e85d9
+unknown-20	external_event	correct_abstention	The current nearest planet depends on time-specific astronomical positions outside the documentation.	35565c8a538783bf9daf211175147d0d8a79d27a43371fde09aae0ab5c29338f

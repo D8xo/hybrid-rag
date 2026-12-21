@@ -200,6 +200,72 @@ $page = Join-Path $runtime 'runs\postgres-spark-airflow-review-copy.html'
 
 Open the HTML locally, review each set of five before opening the draft and use **Save review as JSON** before closing the page. The export uses `postgres-spark-airflow-decisions.json`. Keep the file local. Pending grades remain null and no decisions are applied automatically.
 
+## Benchmark integrity and freeze decision
+
+**Preserve the historical experiment. Hold the next benchmark freeze for independent review.** The [reference manifest](reference_manifest.json) records SHA-256 checksums of the three question files, page ranks, reference results and source snapshot. Checksums use UTF-8 with LF line endings. The manifest identifies a reproducible baseline. Draft judgments and reviewer exports remain separate.
+
+### Unsupported questions
+
+The [unsupported review](unanswerable_review.tsv) records why each question lacks an answer in the snapshot and evaluates the saved BM25 response. The fixed collection contains documentation, so it cannot establish live system state or private facts. The category describes the main reason the question is outside the available evidence.
+
+| Missing information | Questions | Abstained | Irrelevant quote |
+| --- | ---: | ---: | ---: |
+| Private technical environment, configuration or telemetry | 7 | 4 | 3 |
+| Other private organizational or personal records | 3 | 3 | 0 |
+| External events, inventory, prices or time-specific data | 8 | 8 | 0 |
+| Other subjects outside the collection | 2 | 2 | 0 |
+| **Total** | **20** | **17** | **3** |
+
+Overall abstention was **17/20 (85%)**. Only **4/7** questions about private technical systems received an abstention. The remaining categories account for 13 of 20 questions, and all 13 received abstentions. This small, uneven sample gives limited evidence about how the system handles realistic documentation questions that the collection cannot answer. For a future version, add independently written questions about missing APIs or unsupported versions and check them against the snapshot.
+
+| Question | BM25 replay rank of quote | Why the response failed |
+| --- | ---: | --- |
+| `unknown-2` | 4 | A pandas styling limitation cannot identify the installed version on someone's laptop. |
+| `unknown-3` | 3 | A psql option prompts for a password. It reveals no credential. |
+| `unknown-8` | 2 | A Python search-path rule cannot identify the script running on someone's machine. |
+
+All three quotes matched their sources. For all 70 saved answers, we checked the response, status and citations against their checksums, excluding timing. All 47 quotes matched the text, link and metadata of a passage in a local BM25 top-five replay. The answer audit saved citations without full ranks. The ranks above come from the replay. No new model responses were generated.
+
+### Balance and leakage checks
+
+- Each source has 10 development and 40 evaluation questions. Their 250 intended pages cover the snapshot once each. Normalized question text is unique across all 270 questions. The two positive splits share zero reference pages and zero example passage IDs. Their 70 development and 267 evaluation reference passages are distinct. Source balance says little about difficulty or user demand.
+- Each of the eight saved benchmark logs used IDs from its declared split and a matching dataset and corpus fingerprint. The same documentation index serves both splits. A saved development quote for `airflow-02` came from a passage used as a reference for `airflow-15`. The first asks how DAG objects are discovered, the second asks which processes parse files. Treat this as shared context. It does not establish whether anyone tuned against evaluation labels.
+- We compared all 36,315 unique question pairs with the pinned MiniLM encoder. At a cosine threshold of 0.55, 108 pairs warranted inspection, including 35 development–evaluation pairs. A second comparison of the 10,000 development–evaluation expected-fact pairs flagged 13. The two screens overlap. Similarity is a review aid and cannot certify independence.
+
+### Decisions for a future version
+
+| Question or pair | Finding | Recommended action before a new freeze |
+| --- | --- | --- |
+| `python-04` and `python-42` | A recursive `Path.glob` example answers both. Question similarity was 0.599. | Require the evaluation question to use the `glob` module or replace it. |
+| `pandas-09` and `pandas-13` | Both accept `read_csv(..., chunksize=...)`. Question similarity was 0.404 and expected-fact similarity was 0.697. | Replace the broader evaluation question with a distinct memory-management task. |
+| `spark-32` | Left outer and left anti joins both keep unmatched rows. | Specify whether matched rows must be excluded. |
+| `airflow-50` | A general diagnostic checklist is supported. A specific reason for someone's failed run requires private logs. | Ask for documented checks explicitly or reclassify the deployment-specific question. |
+
+Preserve the original wording and all historical scores. Have an independent reviewer adjudicate these cases, the three [alternate supporting pages](#reference-pages-and-open-judgments) and the provisional evidence judgments. Keep decisions separate. Use a fresh held-out set for future ranking changes informed by these findings.
+
+### Reproduce the integrity check
+
+The lightweight check needs the original runtime files `chunks.jsonl`, `bm25.json` and `runs/answers-native.jsonl`. It checks the manifest, review coverage, source assignments, stored passage content and saved answers. The passage checksum uses ordered serialized chunk records after ingestion, excluding the acquisition date. This handles whitespace trimmed after chunk IDs were assigned. A separate full rebuild from the 250 cached pages reproduced all 11,781 chunks and verified 2,755 section anchors.
+
+```powershell
+$runtime = if ($env:HYBRID_RAG_HOME) { $env:HYBRID_RAG_HOME } else { Join-Path $env:LOCALAPPDATA 'HybridRAG' }
+.\.venv\Scripts\python.exe -I -B -m hybrid_rag.benchmark_audit
+$page = Join-Path $runtime 'runs\unanswerable-review-copy.html'
+.\.venv\Scripts\python.exe -I -B -m hybrid_rag.benchmark_audit --output $page
+```
+
+Use a fresh output path. Open the HTML locally, grade the saved response and flag a questionable label with `review_label`. Use **Save review as JSON** before closing. Pending grades remain null. Keep the page and exported file private.
+
+For the optional similarity screen, use the environment with the ML extra and cached encoder. The following example uses the local integration environment.
+
+```powershell
+$python = Join-Path $runtime 'compat-312\Scripts\python.exe'
+$env:HF_HUB_OFFLINE = '1'
+$env:OMP_NUM_THREADS = '4'
+$env:MKL_NUM_THREADS = '4'
+& $python -B -m hybrid_rag.benchmark_audit --screen
+```
+
 ## Reproduce the measurements
 
 From the project root, follow [the setup guide](../README.md) and download all three models. Use the reference cache or a fresh acquisition that passes `--lock configs/snapshot.json`. Keep other CPU-heavy jobs stopped. Names below are examples. Each run needs a new name to preserve completed and interrupted evidence.
@@ -231,6 +297,6 @@ The report command prints aggregate results and writes a review sheet once. Look
 
 ## Review and extend
 
-Open the generated `.review.tsv`. Check each question, intended page and actual top link. Label supporting sections across pooled results from all methods, including alternatives that satisfy the question. Record expected facts and mark ambiguous questions before freezing a new benchmark. Review near-duplicates across splits. Keep this snapshot and these measurements intact.
+Start with the [freeze decision](#benchmark-integrity-and-freeze-decision). For each new run, open the generated `.review.tsv`. Check each question, intended page and actual top link. Label supporting sections across pooled results from all methods, including alternatives that satisfy the question. Record expected facts and mark ambiguous questions before freezing a new benchmark. Review near-duplicates across splits. Keep this snapshot and these measurements intact.
 
 For a slower, broader comparison, the CLI also accepts all six modes on the same split. Remove `--per-source` for full development measurements. Select the candidate depth on development data. Use new questions for a future test after changing the ranking logic.

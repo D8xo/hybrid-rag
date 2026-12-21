@@ -2,16 +2,20 @@
 
 ## Resume here
 
-**Task 21 is ready for owner review.** 36 of the 40 roadmap items have local implementation and verification, plus the isolated compatibility task. The owner retains all version control and publication. The judgments from Tasks 19–21 still need independent review.
+**Task 22 is ready for owner review.** 37 of the 40 roadmap items have local implementation and verification, plus the isolated compatibility task. The owner retains all version control and publication. The judgments from Tasks 19–22 need independent review before a new benchmark freeze.
 
-**Stopping point, 21 December 2026.** The [PostgreSQL, Spark and Airflow review](benchmarks/postgres_spark_airflow_review.tsv) covers the remaining 120 held-out questions. Under the runtime directory, open `runs/postgres-spark-airflow-review.html` and follow the [review instructions](benchmarks/README.md#postgresql-spark-and-airflow-evidence-review). The earlier reviews are in `runs/python-pandas-review.html` and `runs/development-review.html`. No independent grades were entered or inferred.
+**Stopping point, 21 December 2026.** The [unsupported-question review](benchmarks/unanswerable_review.tsv) completes the draft review of all 270 questions. Open `runs/unanswerable-review.html` under the runtime directory. The earlier pages are `runs/development-review.html`, `runs/python-pandas-review.html` and `runs/postgres-spark-airflow-review.html`. The [integrity report](benchmarks/README.md#benchmark-integrity-and-freeze-decision) explains the checks and pending decisions. The historical benchmark is preserved. No independent scores were inferred or new benchmark frozen.
 
-**Next proposed task — 22.** Review the 20 unsupported questions and check leakage, balance and evidence before freezing the benchmark. Revisit the recursive search overlap, the two join interpretations in `spark-32` and the troubleshooting scope of `airflow-50`. Keep historical results reproducible. Task 22 has not started.
+**Next proposed task — 37.** Resume the outstanding Streamlit browser verification. Check search, citations, answer display and comparison against the local API. No Task 37 work was done during Task 22.
 
 - Read the local project instructions in `AGENTS.md` before working. The owner alone handles version control and publication. Never access Git or GitHub, even for inspection.
 - Update this file as work proceeds. Keep machine-generated evidence distinct from human review.
 
 ### Final verification
+
+- Task 22 checked the original three question files, page ranks, results and snapshot against a separate [historical manifest](benchmarks/reference_manifest.json). The 250 cached sources reproduced 11,781 passages with 2,755 section anchors. All 47 quotes in the 70 recorded responses matched the BM25 replay. Of 20 unsupported cases, the system abstained 17 times. All three irrelevant quotes came from the seven cases about private technical environments.
+- Each site contributes 10 development and 40 evaluation questions. There is no overlap in intended pages, reference pages or reference passage IDs. One development quote also appeared as evaluation reference material for another question. Screening 36,315 question pairs and 10,000 cross-split expected-fact pairs flagged two potential overlaps for review, `python-04` with `python-42` and `pandas-09` with `pandas-13`. Clarify `spark-32` and `airflow-50` before a new freeze. Keep the historical questions and scores unchanged.
+- All 85 tests passed in the integration environment with one existing Starlette/AnyIO warning. All 48 focused review tests passed in the lightweight environment. Checked the local HTML against 20 saved responses and 100 BM25 passages. Verified overwrite protection and simulated JSON export. Browser rendering and an actual file download were not tested.
 
 - Task 21 recorded 153 distinct reference passages across 117 supporting pages. The 120 original target pages are distinct. Three questions use an alternative supporting page because the target omits important details. The original page labels remain unchanged. No equivalent intent was found among 90 candidate pairs inspected after screening 25,140 pairs involving this batch.
 - The hybrid top five reached 115 of 120 target pages. Draft support was sufficient for 102 questions, partial for 13 and a miss for 5. Of the five page misses, the vacuuming guide fully answers `postgres-37`, two had partial support and two had none. Both evaluation reviews together cover 200 questions exactly once, with 175 sufficient, 16 partial and 9 misses. These are assistant judgments of retrieved passages. They do not measure answer accuracy or exhaustive evidence recall.
@@ -46,7 +50,7 @@ The answer audit produced 44 verified quotations and 6 abstentions on 50 develop
 
 ### Remaining checks
 
-- Tasks 19–22. Draft reviews cover 50 development answers and all 200 held-out retrieval questions. The 20 unsupported cases, broader intent audit and independent judgments remain open. Review sheets are under the runtime folder in `runs/`.
+- Tasks 19–22. Draft reviews cover 50 development responses, 200 held-out retrieval results and 20 unsupported responses. Independent judgments, adjudication of overlap and ambiguity, and a future freeze remain open. Review sheets are in the runtime folder under `runs/`.
 - Task 37. Streamlit AppTest exercised keyword and hybrid comparison, a selected quote and source links through a live local FastAPI server. Both services responded on loopback. Visual browser inspection was unavailable because neither the browser host nor the native UI connection was reachable.
 - Task 38. Docker Compose configuration validated. The local Docker Desktop engine was stopped, so the image build and container startup remain unverified.
 - Task 39. The core retrieval comparison is complete. Rewriting was evaluated on a five-question development pilot. No held-out rewrite scores or independent evidence-level recall are claimed.
@@ -110,7 +114,7 @@ A check marks local implementation and verification. Open items have partial evi
 - [x] 19 (13, 18) — Define labeling rules and review 50 development questions, their evidence and split assignments. Local draft verified, independent grades pending.
 - [x] 20 (19) — Review 80 held-out Python and pandas questions. Evidence verified, no confirmed duplicate to remove. One cross-split overlap flagged for independent review.
 - [x] 21 (19) — Review 120 PostgreSQL, Spark and Airflow questions. Verified the reference passages and original rankings. Independent judgments pending.
-- [ ] 22 (20, 21) — Review 20 unanswerable cases. Check leakage, balance and evidence before freezing the benchmark.
+- [x] 22 (20, 21) — Review 20 unanswerable cases. Check leakage, balance and evidence. Historical benchmark preserved, new freeze deferred for adjudication.
 
 ### 5. Semantic and hybrid retrieval
 
