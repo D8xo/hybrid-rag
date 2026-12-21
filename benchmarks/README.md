@@ -149,6 +149,57 @@ The command checks the evaluation file hash, the ordered corpus IDs, reference l
 
 Open the private HTML file and expand the retrieved passages. Record your decision before opening the draft. Use the note field to flag missing details, other valid answers or split concerns. **Save review as JSON** exports your own decisions. Pending grades remain null. Keep the HTML and exported JSON local. Existing files are protected and no labels are applied automatically.
 
+## PostgreSQL, Spark and Airflow evidence review
+
+The [second review table](postgres_spark_airflow_review.tsv) covers 120 evaluation questions with 153 example reference passages. We applied the [same support rules](#what-the-five-results-support) to the five saved hybrid results for each question. The entire example set appeared for 90 questions. Alternative evidence was sufficient for 12 more.
+
+| Source | Sufficient | Partial | Miss | Intended page in top five |
+| --- | ---: | ---: | ---: | ---: |
+| PostgreSQL | 33 | 6 | 1 | 38/40 |
+| Spark | 34 | 3 | 3 | 38/40 |
+| Airflow | 35 | 4 | 1 | 39/40 |
+| Total | 102 | 13 | 5 | 115/120 |
+
+The page metric and the evidence review each recorded five misses, but **only two questions were misses under both definitions**. Three page hits lacked useful evidence. For `spark-46`, the rule about retaining the leading singular values and vectors appeared at rank 10. For `spark-47`, the area metrics appeared at rank 6. For `airflow-40`, the list of supported database engines was missing from the first 20 results.
+
+### Five intended-page misses
+
+| Question | First hybrid page rank | Draft | Evidence in the top five |
+| --- | ---: | --- | --- |
+| `postgres-17` | Beyond 20 | Miss | Concurrent index and partition operations leave the role of MVCC snapshots unexplained. |
+| `postgres-37` | 8 | Sufficient | Rank 1 in the vacuuming guide names `ANALYZE` and explains its role in planning. |
+| `spark-18` | 8 | Miss | Shuffle settings give no hardware recommendation. Even the first page match is only an introduction. |
+| `spark-22` | 13 | Partial | Rank 2 gives examples supported by SparkR, leaving the broader Spark SQL format list incomplete. |
+| `airflow-29` | 20 | Partial | Rank 3 mentions pools and concurrency limits but omits how to assign a shared slot budget to a set of tasks. |
+
+### Reference pages and open judgments
+
+Keep the original target for page scoring. The `reference_page` column separately records the page used to check the expected facts. Three questions needed a different source. The review tool checks these exceptions explicitly and shows both page IDs in the reference panel.
+
+- `postgres-14` points to a short performance overview. The [EXPLAIN reference](https://www.postgresql.org/docs/17/sql-explain.html) describes plans and runtime measurements.
+- `spark-24` points to an archived-guide notice. The [configuration reference](https://spark.apache.org/docs/3.5.6/configuration.html#runtime-sql-configuration) states which Arrow flag applies to `toPandas()`.
+- `airflow-17` introduces Connections. The [management guide](https://airflow.apache.org/docs/apache-airflow/2.10.5/howto/connection.html#managing-connections) lists the three credential storage options.
+
+The 120 intended pages were distinct and disjoint from development. The three alternative sources also support other questions in this batch, giving 117 supporting pages with 153 distinct reference passages. Using the same MiniLM screen at cosine similarity of at least 0.55, we inspected 58 of 7,140 internal pairs and 32 of 18,000 pairs against the other questions. We found no equivalent intents among those candidates. The closest internal pair asks about the different environment prefixes for Connections and Variables. The closest external pair asks about Spark SQL formats versus programming interfaces. Screening cannot exclude every overlap.
+
+Two questions merit clarification. For `spark-32`, a left anti join returns only unmatched rows while a left outer join also retains matches. Both appear in the retrieved evidence. For `airflow-50`, we accepted a troubleshooting checklist. Documentation alone cannot diagnose an individual deployment. Preserve both questions and treat these judgments as provisional.
+
+### Combined evidence review
+
+Across the two batches, the assistant judged **175 of 200** top-five sets sufficient, 16 partial and 9 misses. Of the 192 intended-page hits, 174 were sufficient, 13 partial and 5 misses. One of the eight page misses had sufficient evidence elsewhere. These counts describe the saved retrieval results. Independent adjudication remains open. No held-out answers were generated, no retrieval settings were changed and evidence Recall@5 remains unknown.
+
+### Open the second review
+
+Use the original cached corpus and a new output filename. Omitting `--batch` still selects the Python and pandas review.
+
+```powershell
+$runtime = if ($env:HYBRID_RAG_HOME) { $env:HYBRID_RAG_HOME } else { Join-Path $env:LOCALAPPDATA 'HybridRAG' }
+$page = Join-Path $runtime 'runs\postgres-spark-airflow-review-copy.html'
+.\.venv\Scripts\python.exe -I -B -m hybrid_rag.evaluation_review --batch postgres-spark-airflow --output $page
+```
+
+Open the HTML locally, review each set of five before opening the draft and use **Save review as JSON** before closing the page. The export uses `postgres-spark-airflow-decisions.json`. Keep the file local. Pending grades remain null and no decisions are applied automatically.
+
 ## Reproduce the measurements
 
 From the project root, follow [the setup guide](../README.md) and download all three models. Use the reference cache or a fresh acquisition that passes `--lock configs/snapshot.json`. Keep other CPU-heavy jobs stopped. Names below are examples. Each run needs a new name to preserve completed and interrupted evidence.
