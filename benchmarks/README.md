@@ -61,6 +61,46 @@ BM25 supplied the five best passages to the local extractive answer path. On 50 
 
 The machine used an Intel Core i5-1245U on Windows 11 x64, Python 3.12.10, PyTorch 2.8.0 CPU, FAISS CPU 1.12.0, Sentence Transformers 5.1.2 and NumPy 2.2.6. OpenMP and MKL were set to four threads. See [aggregate results](results.json) and [per-question intended-page ranks](page_ranks.tsv). A dash in the ranks table means the page was absent within the recorded cutoff. No downloaded passages or model binaries are included.
 
+## Development evidence review
+
+The [development review](development_review.tsv) is a separate, provisional annotation of the 50 development questions. It records expected facts, 70 supporting passage IDs, source links and an assistant assessment of each saved BM25 answer. The original questions, retrieval scores and answer log remain frozen. The ranking experiment never reads the review.
+
+### Labeling rules
+
+1. Read the question and its versioned documentation. Identify the minimum fact, command or distinction a useful answer must contain. Check the exact API, version and direction of the operation. For example, moving a row index level to columns requires `unstack`. A description of `stack` reverses the requested operation.
+2. Record one supporting passage or a group of passages that support the answer together. The comma-separated identifiers in `evidence_ids` are examples of acceptable evidence. They do not exhaust the valid answers. Record alternative supporting sections in the review notes, even if they are on another page.
+3. Judge only the words shown to the user. A citation can verify a quote, but surrounding paragraphs cannot supply missing steps. Equivalent answers from other pages count. For example, the SELECT reference answers `postgres-02` even though the designated page covers table expressions.
+4. Choose a grade independently before opening the assistant's proposed grade. If a question is ambiguous, leave it pending and record the competing interpretations. Keep proposed changes in a separate decision file.
+
+| Grade | Test | Assistant draft |
+| --- | --- | ---: |
+| Sufficient | The answer supplies the requested fact or a usable procedure. | 11 |
+| Partial | It answers a material part but leaves a needed step or distinction out. | 11 |
+| Miss | It repeats the question, addresses a different API or operation, or supplies no useful answer. | 22 |
+| Abstained | The saved run returned no answer for this answerable question. | 6 |
+
+All 44 quotes matched their cited text. These draft judgments describe the recorded development run only. Independent review is pending. Do not report the counts as held-out answer accuracy.
+
+### Split checks
+
+The development set has ten questions per source, each tied to a distinct page. The question loader checks normalized text across all three splits. The development review also checks page disjointness with the evaluation set.
+
+For an additional screen, we encoded the question text using the pinned MiniLM encoder and compared cosine similarities. We inspected the 12 closest pairs within development and the 12 closest pairs between development and the other splits. No inspected pair required the same answer. The closest cross-split pair, `spark-03` and `spark-22` (0.812), asks about interfaces versus supported formats. This screen cannot rule out all duplicated intents. The broader audit belongs to Task 22.
+
+### Local review page
+
+Use the original `chunks.jsonl` and `runs/answers-native.jsonl` in the runtime directory. From the project root, choose a new output filename each time.
+
+```powershell
+$runtime = if ($env:HYBRID_RAG_HOME) { $env:HYBRID_RAG_HOME } else { Join-Path $env:LOCALAPPDATA 'HybridRAG' }
+$page = Join-Path $runtime 'runs\development-review-copy.html'
+.\.venv\Scripts\python.exe -B -m hybrid_rag.development_review --output $page
+```
+
+The command checks the development question hash, ordered corpus fingerprint, evidence links, original answer checksums and quoted text. The checksum binds each question ID to the status, response and citations, excluding timing. It rejects changed answers and existing output files. No downloads or model inference are needed.
+
+Open the local HTML file and use **Save review as JSON** before closing or refreshing. The exported file contains the corpus fingerprint, development IDs, reviewer grades and notes. Unreviewed grades remain null. Keep this file and the HTML containing source passages in local storage. No benchmark changes are applied automatically.
+
 ## Reproduce the measurements
 
 From the project root, follow [the setup guide](../README.md) and download all three models. Use the reference cache or a fresh acquisition that passes `--lock configs/snapshot.json`. Keep other CPU-heavy jobs stopped. Names below are examples. Each run needs a new name to preserve completed and interrupted evidence.

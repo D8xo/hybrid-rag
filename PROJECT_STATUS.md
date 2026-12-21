@@ -2,14 +2,22 @@
 
 ## Resume here
 
-**Ready for final owner review on Windows.** 33 of the 40 roadmap items are checked, plus the isolated compatibility task. Seven retain partial evidence. The owner delegated the engineering work for a single review and retains all version control and publication.
+**Task 19 is ready for owner review.** 34 of the 40 roadmap items have local implementation and verification, plus the isolated compatibility task. The owner retains all version control and publication. Task 19's proposed judgments still need independent review.
 
-**Stopping point, 21 December 2026.** Local searches, the extractive answer path, API and Streamlit integration, benchmark reports and package tests have run. Test services are stopped. Begin review with the [README](README.md), [measured results](benchmarks/README.md) and [engineering decisions](docs/DESIGN.md). The next recommended review is Tasks 19–22, starting with the eight hybrid misses in the [per-question ranks](benchmarks/page_ranks.tsv). Preserve the original measurements. Record any revised judgments as a new label set.
+**Stopping point, 21 December 2026.** All 50 development questions were checked against the original documentation snapshot. The [draft review](benchmarks/development_review.tsv) is separate from the frozen inputs. Open `runs/development-review.html` under the runtime directory to grade the saved answers and export independent decisions. [Labeling rules and local review instructions](benchmarks/README.md#development-evidence-review) explain the workflow. No independent grades were entered or inferred.
+
+**Next proposed task — 20.** Review the 80 held-out Python and pandas questions, starting with the three hybrid misses `python-36`, `pandas-26` and `pandas-40`. Keep any revised judgments separate from the original benchmark. No held-out labels or rankings were changed during Task 19.
 
 - Read the local project instructions in `AGENTS.md` before working. The owner alone handles version control and publication. Never access Git or GitHub, even for inspection.
 - Update this file as work proceeds. Keep machine-generated evidence distinct from human review.
 
 ### Final verification
+
+- Task 19 verified 50 source page hashes, 70 example passages, 52 section anchors and 44 saved quotes in the original top-five BM25 results. The provisional assessment was 11 sufficient, 11 partial, 22 misses and 6 abstentions. These judgments are assistant-authored and do not establish held-out answer accuracy.
+- The three question sets, reference scores, rank table, snapshot and saved answer log were unchanged. The split screen found no equivalent intent among the 12 closest development pairs and the 12 closest cross-split pairs involving development. This was a limited check.
+- After Task 19, all 46 tests passed in the full environment with one Starlette/AnyIO deprecation warning. The nine focused review tests also passed in the lightweight environment. Verified that an existing HTML review cannot be overwritten. Checked the generated page structure and tested JSON export with simulated form inputs. A visual browser and actual file download were not tested.
+
+### Original application verification
 
 - Full environment with native CPU inference enabled — 37 tests passed. A separate non-editable installation with only test and API extras passed 34, with three optional tests skipped. Both showed one deprecation warning from Starlette's test client using an AnyIO alias. Dependency checks passed.
 - Rechecked all 3,000 primary requests for page hits and stable rankings. Independently recomputed Hit@5 and MRR@10 from the exported ranks. A single 200-question follow-up reranked ten candidates, finding the intended page 188 times with MRR@10 of 0.8927 and a 1,032 ms mean. Keep this slower path optional.
@@ -28,7 +36,7 @@ The answer audit produced 44 verified quotations and 6 abstentions on 50 develop
 
 ### Remaining checks
 
-- Tasks 19–22. The development, evaluation and unsupported question sets contain 50, 200 and 20 entries. Automated checks cover page membership, duplicate questions, source balance and disjoint intended pages. Human relevance judgments, answer review and a near-duplicate intent audit remain open. The generated review sheets are under the runtime folder in `runs/`.
+- Tasks 19–22. The development, evaluation and unsupported question sets contain 50, 200 and 20 entries. Independent human judgments, held-out evidence review and the broader intent audit remain open. Review sheets are under the runtime folder in `runs/`.
 - Task 37. Streamlit AppTest exercised keyword and hybrid comparison, a selected quote and source links through a live local FastAPI server. Both services responded on loopback. Visual browser inspection was unavailable because neither the browser host nor the native UI connection was reachable.
 - Task 38. Docker Compose configuration validated. The local Docker Desktop engine was stopped, so the image build and container startup remain unverified.
 - Task 39. The core retrieval comparison is complete. Rewriting was evaluated on a five-question development pilot. No held-out rewrite scores or independent evidence-level recall are claimed.
@@ -89,7 +97,7 @@ A check marks local implementation and verification. Open items have partial evi
 - [x] 16 (10) — Add Spark documentation. Check guides and code examples.
 - [x] 17 (10) — Add Airflow documentation. Check core versions and document provider scope.
 - [x] 18 (14–17) — Rebuild the corpus. Audit counts, duplicates and extraction quality.
-- [ ] 19 (13, 18) — Define labeling rules and review 50 development questions, their evidence and split assignments.
+- [x] 19 (13, 18) — Define labeling rules and review 50 development questions, their evidence and split assignments. Local draft verified, independent grades pending.
 - [ ] 20 (19) — Review 80 held-out Python and pandas questions. Validate evidence and remove duplicates.
 - [ ] 21 (19) — Apply the same review to 120 PostgreSQL, Spark and Airflow questions.
 - [ ] 22 (20, 21) — Review 20 unanswerable cases. Check leakage, balance and evidence before freezing the benchmark.
