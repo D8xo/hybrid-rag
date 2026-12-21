@@ -9,9 +9,28 @@ description = "Search and question answering over technical documentation."
 readme = "README.md"
 requires-python = ">=3.12"
 license = "MIT"
+dependencies = [
+    "beautifulsoup4==4.14.3",
+    "pydantic==2.12.5",
+]
+
+[project.scripts]
+hybrid-rag = "hybrid_rag.cli:main"
 
 [project.optional-dependencies]
-test = ["pytest==9.0.3"]
+test = ["pytest==9.0.3", "httpx==0.28.1"]
+ml = [
+    "numpy==2.2.6",
+    "faiss-cpu==1.12.0",
+    "torch==2.8.0",
+    "sentence-transformers==5.1.2",
+    "transformers==4.57.3",
+    "huggingface-hub==0.36.0",
+    "scipy==1.15.3",
+    "scikit-learn==1.7.2",
+]
+api = ["fastapi==0.128.0", "uvicorn==0.40.0"]
+ui = ["streamlit==1.53.0", "httpx==0.28.1"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

@@ -1,0 +1,50 @@
+python-01	python/asyncio	What kinds of network services is asyncio designed for?
+python-02	python/csv	How can csv.DictReader use the first row as field names?
+python-03	python/datetime	What makes a Python datetime aware rather than naive?
+python-04	python/pathlib	How can I find files recursively with pathlib?
+python-05	python/functools	How does functools.lru_cache handle repeated calls?
+python-06	python/sqlite3	How should I bind values to a sqlite3 query safely?
+python-07	python/logging	How do I change the minimum logging severity in Python?
+python-08	python/collections	Which Python collection counts occurrences of hashable objects?
+python-09	python/itertools	How can itertools.chain flatten multiple iterables in sequence?
+python-10	python/json	How do I deserialize a JSON string in Python?
+pandas-01	pandas/user_guide/merging	How does pandas align objects when concatenating along columns?
+pandas-02	pandas/user_guide/groupby	How do I aggregate different columns with different functions for each group?
+pandas-03	pandas/user_guide/missing_data	What happens to missing values in pandas arithmetic?
+pandas-04	pandas/user_guide/timeseries	How does pandas represent a sequence of equally spaced dates?
+pandas-05	pandas/user_guide/reshaping	How can I move a hierarchical index level into columns?
+pandas-06	pandas/user_guide/categorical	How does the ordering of categorical data affect sorting?
+pandas-07	pandas/user_guide/indexing	When should I use loc instead of iloc?
+pandas-08	pandas/user_guide/window	What is an expanding window in pandas?
+pandas-09	pandas/user_guide/io	How can I read a large text file in chunks with pandas?
+pandas-10	pandas/user_guide/enhancingperf	How can Cython speed up row calculations on a DataFrame?
+postgres-01	postgres/queries-with	How can a recursive PostgreSQL query traverse a hierarchy?
+postgres-02	postgres/queries-table-expressions	When is a LATERAL item evaluated in a PostgreSQL FROM clause?
+postgres-03	postgres/queries-union	How do I combine two PostgreSQL query results while preserving duplicates?
+postgres-04	postgres/queries-order	How can I put nulls first when ordering rows in PostgreSQL?
+postgres-05	postgres/queries-limit	Why can different LIMIT values produce inconsistent subsets without ordering?
+postgres-06	postgres/queries-select-lists	What does DISTINCT ON keep in the PostgreSQL select list?
+postgres-07	postgres/indexes-types	Which PostgreSQL index methods are available besides B-tree?
+postgres-08	postgres/indexes-multicolumn	How useful is a multicolumn B-tree index with no restriction on its first column?
+postgres-09	postgres/indexes-partial	How do I index only rows that satisfy a predicate in PostgreSQL?
+postgres-10	postgres/indexes-expressional	How can PostgreSQL index a lowercased expression?
+spark-01	spark/quick-start	How do I run an interactive Spark shell to count lines in a file?
+spark-02	spark/rdd-programming-guide	What is the difference between a Spark RDD transformation and an action?
+spark-03	spark/sql-programming-guide	What interfaces does Spark SQL expose for structured data processing?
+spark-04	spark/structured-streaming-programming-guide	What is the purpose of event time watermarks in Structured Streaming?
+spark-05	spark/streaming-programming-guide	How do DStreams represent a continuous stream of data?
+spark-06	spark/graphx-programming-guide	What property graph operations does Spark GraphX support?
+spark-07	spark/sparkr	How can I create a SparkDataFrame from an R data frame?
+spark-08	spark/cluster-overview	What does a Spark executor do in a cluster?
+spark-09	spark/submitting-applications	Which spark-submit arguments control the main application class and master?
+spark-10	spark/spark-standalone	How do I start a standalone Spark master?
+airflow-01	airflow/core-concepts/overview	Which components make up a typical Airflow installation?
+airflow-02	airflow/core-concepts/dags	How does Airflow find DAG objects in a Python module?
+airflow-03	airflow/core-concepts/dag-run	What does the logical date of a DAG run represent?
+airflow-04	airflow/core-concepts/tasks	How does Airflow detect a zombie task?
+airflow-05	airflow/core-concepts/operators	How does templating work for Airflow operator parameters?
+airflow-06	airflow/core-concepts/sensors	How does reschedule mode free a worker slot in a sensor?
+airflow-07	airflow/core-concepts/taskflow	How do TaskFlow functions pass results to downstream tasks?
+airflow-08	airflow/core-concepts/xcoms	What is the default key for an Airflow XCom return value?
+airflow-09	airflow/core-concepts/variables	How do I read an Airflow Variable as JSON in a task?
+airflow-10	airflow/core-concepts/params	How are Airflow Params checked against a JSON schema?

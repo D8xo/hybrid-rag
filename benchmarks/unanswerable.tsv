@@ -1,0 +1,20 @@
+unknown-1	-	What color is the theme in my employer's production Airflow instance?
+unknown-2	-	Which version of pandas is on my laptop right now?
+unknown-3	-	What is the password of the database used by my team?
+unknown-4	-	How many people joined the last Python steering council call?
+unknown-5	-	How much did our Spark cluster cost last weekend?
+unknown-6	-	How many requests did my production API serve yesterday?
+unknown-7	-	Which Airflow task failed in our private deployment this morning?
+unknown-8	-	Which Python script is running on my machine right now?
+unknown-9	-	What is the current price of a train ticket to Paris?
+unknown-10	-	What will tomorrow's temperature be in Boston?
+unknown-11	-	What is the best treatment for my headache?
+unknown-12	-	Which laptop is in stock at my local store?
+unknown-13	-	How do I book a flight to Tokyo next Friday?
+unknown-14	-	What is the Wi-Fi password at my office?
+unknown-15	-	When does our internal compliance training expire?
+unknown-16	-	What is the latest exchange rate between two currencies?
+unknown-17	-	Which operating system did my colleague install last week?
+unknown-18	-	Who will win the next football championship?
+unknown-19	-	What was yesterday's attendance at the neighborhood museum?
+unknown-20	-	Which planet is closest to Earth at this instant?

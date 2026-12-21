@@ -1,31 +1,112 @@
-# hybrid-rag
-A hybrid retrieval-augmented generation system combining FAISS vector search, BM25 keyword retrieval, query rewriting, and cross-encoder reranking for accurate question answering over technical documentation.
+# Hybrid RAG
 
-## Development status
+Search Python, pandas, PostgreSQL, Apache Spark and Apache Airflow documentation from a local Windows machine. Compare keyword and semantic rankings side by side, or ask a question and inspect the exact passage selected by a local language model.
 
-The Python package and test setup are ready for local development. Retrieval and question answering are planned. See [Project status](PROJECT_STATUS.md) for progress and the next decision.
+The application has a Python CLI, a FastAPI service and a Streamlit client. Search works without a language model. No hosted inference key is required.
+
+[Project status](PROJECT_STATUS.md) · [Design decisions](docs/DESIGN.md) · [Evaluation and results](benchmarks/README.md)
+
+## Measured results
+
+On 200 questions over 250 documentation pages and 11,781 indexed passages, hybrid search found the designated page in the top five results for **192 questions**. BM25 found it for 181. Hybrid MRR@10 was 0.8707, a 9.59% relative gain, with a mean warm retrieval time of 49.92 ms on the test CPU.
+
+Each question has one provisional page label. These results measure page retrieval. Answer correctness and evidence-level recall require separate judgments. In the unsupported-question audit, the answer model abstained on 17 of 20 questions and selected three irrelevant quotes.
 
 ## Windows setup
 
-Use PowerShell in the project root with 64-bit Python 3.12 and the Windows Python launcher. The setup was tested with Python 3.12.10 and pip 25.0.1.
-
-Create the virtual environment once. Installing the package in editable mode makes changes under `src/` available immediately. The `test` extra installs pytest. The first install needs access to the Python package index.
+Use PowerShell from the project root with 64-bit Python 3.12. The development machine used Python 3.12.10 and pip 25.0.1. Create an environment once, then call its interpreter directly. In VS Code select `.venv\Scripts\python.exe`.
 
 ```powershell
 py -3.12 -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -e ".[test]"
+$python = ".\.venv\Scripts\python.exe"
+& $python -m pip install -e ".[test,api]"
+& $python -m pip check
+& $python -B -m pytest -q
 ```
 
-The commands call the environment's interpreter directly, so activation is optional. In VS Code, select `.venv\Scripts\python.exe` as the Python interpreter.
+The editable install makes source edits available immediately. Repeat installation when dependencies or package metadata change. Start each new PowerShell terminal by setting `$python` again.
 
-## Verify the installation
+Runtime data defaults to `%LOCALAPPDATA%\HybridRAG` on Windows. Set `HYBRID_RAG_HOME` to an absolute directory to keep a separate experiment. On other platforms the default is `~/.local/share/HybridRAG`. Keep this directory outside the project.
 
-Run these checks from the project root after setup and whenever you want to verify the environment.
+## First search
+
+The first command downloads 250 selected HTML pages from five public documentation sites. It caches each page and records its URL, retrieval date and SHA-256 digest. An interrupted download can resume from the same cache. To require exactly the reference snapshot, add `--lock configs/snapshot.json`.
 
 ```powershell
-.\.venv\Scripts\python.exe -m pip check
-.\.venv\Scripts\python.exe -I -B -c "import hybrid_rag; print(hybrid_rag.__file__)"
-.\.venv\Scripts\python.exe -B -m pytest -q
+& $python -m hybrid_rag.cli ingest
+& $python -m hybrid_rag.cli index
+& $python -m hybrid_rag.cli search "How do I bind values to a sqlite3 query safely?" -k 3
 ```
 
-Expect no broken requirements, a path ending in `src\hybrid_rag\__init__.py`, and a passing test suite. If you change package metadata or test dependencies in `pyproject.toml`, repeat the editable install.
+For an existing cache, use `ingest --offline --lock configs/snapshot.json` to detect drift. To collect a newer snapshot, choose a fresh data directory. Rebuild both indexes after changing a corpus and restart the API. An updated collection requires new measurements.
+
+## Hybrid search and answers
+
+This installation is larger. It includes PyTorch, FAISS, Sentence Transformers and the UI. Download only the model roles you intend to use. The encoder enables semantic search, the reranker scores shortlisted passages, and the generator enables rewriting and cited answers.
+
+```powershell
+& $python -m pip install -e ".[test,api,ml,ui]"
+$env:OMP_NUM_THREADS = "4"
+$env:MKL_NUM_THREADS = "4"
+& $python -m hybrid_rag.cli models encoder reranker generator
+& $python -m hybrid_rag.cli compat
+& $python -m hybrid_rag.cli index --dense
+& $python -m hybrid_rag.cli search "How do I combine two tables?" --mode hybrid
+& $python -m hybrid_rag.cli ask "How does pandas remove duplicate rows?" --mode rerank
+```
+
+The first dense build can take tens of minutes on a laptop CPU. Inference uses local files only. Use `--mode bm25`, `dense`, `hybrid` or `rerank`. Add `--rewrite` to try a second query alongside the original. Rewriting and answer generation are CPU-intensive and optional.
+
+Answers are **extractive**. The model selects a sentence, and the application returns its text with the source URL and chunk ID. A quote can be authentic yet irrelevant. Check its source. The app cannot inspect private deployments, local files or live system state.
+
+## Run the application
+
+Start the API in one terminal. Bind only to loopback for local use. The application has no authentication and is designed for one user.
+
+```powershell
+$env:OMP_NUM_THREADS = "4"
+$env:MKL_NUM_THREADS = "4"
+.\.venv\Scripts\python.exe -m uvicorn hybrid_rag.api:app --host 127.0.0.1 --port 8000
+```
+
+Run the client from a second terminal.
+
+```powershell
+.\.venv\Scripts\python.exe -m streamlit run app/streamlit_app.py --server.address=127.0.0.1
+```
+
+Open [Streamlit](http://127.0.0.1:8501) or inspect [API documentation](http://127.0.0.1:8000/docs). Press Ctrl+C in each terminal to stop it. The UI reads `HYBRID_RAG_API` if you use a different API address.
+
+```powershell
+Invoke-RestMethod -Uri http://127.0.0.1:8000/health
+Invoke-RestMethod -Uri http://127.0.0.1:8000/search -Method Post -ContentType "application/json" -Body '{"query":"What is an Airflow DAG?","mode":"bm25","k":3}'
+```
+
+`POST /ask` accepts the same fields plus the optional `rewrite` boolean shared by both routes. The returned status distinguishes `quoted`, `abstained` and `model_unavailable`. Health reports base index readiness and the presence of optional assets. Run `compat` and a real search to verify model behavior.
+
+## Docker
+
+The Compose definition uses Linux containers and a named data volume. Its configuration has been validated. Container build and startup still need a working Docker engine. The container volume starts empty and is separate from the Windows cache.
+
+```powershell
+docker compose build
+docker compose run --rm api hybrid-rag ingest
+docker compose run --rm api hybrid-rag index
+docker compose run --rm api hybrid-rag models encoder reranker generator
+docker compose run --rm api hybrid-rag index --dense
+docker compose up
+```
+
+The last two initialization commands before startup are optional for keyword-only search. Stop with `docker compose down` to retain the data volume.
+
+## Verification
+
+Tests use small synthetic pages. Install all extras to include the Streamlit integration test. Once the local models and full indexes are ready, enable the opt-in native comparison.
+
+```powershell
+$env:HYBRID_RAG_TEST_ML = "1"
+.\.venv\Scripts\python.exe -B -m pytest -q
+Remove-Item Env:\HYBRID_RAG_TEST_ML
+```
+
+See [the evaluation guide](benchmarks/README.md) for the benchmark protocol and limitations. The MIT license covers this project’s code. The reference documents and model weights remain with their respective publishers and are fetched separately.

@@ -2,73 +2,93 @@
 
 ## Resume here
 
-**Task 01 is ready for owner review.** One of 40 approved roadmap tasks has been implemented and verified locally. Owner acceptance is pending. No other task is in progress or authorized.
+**Ready for final owner review on Windows.** 33 of the 40 roadmap items are checked, plus the isolated compatibility task. Seven retain partial evidence. The owner delegated the engineering work for a single review and retains all version control and publication.
 
-- Stop after verifying the Python package, environment, smoke test and setup instructions. No retrieval code, model dependencies or data have been added.
+**Stopping point, 21 December 2026.** Local searches, the extractive answer path, API and Streamlit integration, benchmark reports and package tests have run. Test services are stopped. Begin review with the [README](README.md), [measured results](benchmarks/README.md) and [engineering decisions](docs/DESIGN.md). The next recommended review is Tasks 19–22, starting with the eight hybrid misses in the [per-question ranks](benchmarks/page_ranks.tsv). Preserve the original measurements. Record any revised judgments as a new label set.
+
 - Read the local project instructions in `AGENTS.md` before working. The owner alone handles version control and publication. Never access Git or GitHub, even for inspection.
-- If the owner requests corrections, stay within Task 01 and repeat its checks. Otherwise wait for confirmation that the workspace is ready and explicit authorization for a specific task.
-- Update this file after each task with the checks actually run, open issues, decisions and exact stopping point. Explain important tradeoffs. Roadmap changes require owner approval.
+- Update this file as work proceeds. Keep machine-generated evidence distinct from human review.
 
-### Open decision
+### Final verification
 
-**Proposed Task 01A — Isolated ML compatibility check.** This proposal is outside the 40 approved tasks. It depends on Task 01. If approved, use a separate environment to test FAISS CPU, PyTorch and Sentence Transformers together on Windows. Verify native imports, real embeddings and a known nearest neighbor. Record working versions or the exact failure before investing in ingestion.
+- Full environment with native CPU inference enabled — 37 tests passed. A separate non-editable installation with only test and API extras passed 34, with three optional tests skipped. Both showed one deprecation warning from Starlette's test client using an AnyIO alias. Dependency checks passed.
+- Rechecked all 3,000 primary requests for page hits and stable rankings. Independently recomputed Hit@5 and MRR@10 from the exported ranks. A single 200-question follow-up reranked ten candidates, finding the intended page 188 times with MRR@10 of 0.8927 and a 1,032 ms mean. Keep this slower path optional.
+- The initial rewrite pilot added an unsupported dotted pandas identifier. A stricter check rejected the invented identifier on replay. Four of five pilot questions used an expansion. The original question always remains in the search.
+- The runtime directory holds the original runs, local review sheets, raw pages, generated indexes and downloaded weights. The portable evidence is in [results.json](benchmarks/results.json) and [page_ranks.tsv](benchmarks/page_ranks.tsv). The answer audit is available locally as `runs/answers-native.jsonl`.
 
-Task 02 remains next in the approved roadmap. Its scope is document, chunk and search-result models. Review valid round trips and invalid records. Configuration and ingestion belong to later tasks.
+### Compatibility checkpoint
+
+**Task 01A passed** in a separate Windows x64 Python 3.12.10 environment. FAISS CPU 1.12.0, torch 2.8.0+cpu and Sentence Transformers 5.1.2 produced three 384-dimensional normalized vectors. The SQL join query ranked the join example first (0.7927 vs 0.0055). Independent NumPy dot products matched FAISS. The isolated environment was then extended for integration tests.
+
+The 250-page snapshot produced 11,781 passages. A clean install outside the project reproduced the JSONL corpus, 41,855-term keyword index and snapshot manifest byte for byte. The exact FAISS search matched independent matrix multiplication. All 11,781 embeddings have 384 dimensions. All benchmark judgments are provisional.
+
+The primary experiment used 200 questions and five warm passes per method. Hybrid search found the intended page within five passages for 192 questions. Average retrieval took 49.92 ms and MRR@10 improved 9.59% relative to BM25. These are page-level results. See [evaluation details and limitations](benchmarks/README.md).
+
+The answer audit produced 44 verified quotations and 6 abstentions on 50 development questions. On 20 unsupported questions, the system abstained 17 times and gave 3 irrelevant quotes. A source match alone does not establish correctness.
+
+### Remaining checks
+
+- Tasks 19–22. The development, evaluation and unsupported question sets contain 50, 200 and 20 entries. Automated checks cover page membership, duplicate questions, source balance and disjoint intended pages. Human relevance judgments, answer review and a near-duplicate intent audit remain open. The generated review sheets are under the runtime folder in `runs/`.
+- Task 37. Streamlit AppTest exercised keyword and hybrid comparison, a selected quote and source links through a live local FastAPI server. Both services responded on loopback. Visual browser inspection was unavailable because neither the browser host nor the native UI connection was reachable.
+- Task 38. Docker Compose configuration validated. The local Docker Desktop engine was stopped, so the image build and container startup remain unverified.
+- Task 39. The core retrieval comparison is complete. Rewriting was evaluated on a five-question development pilot. No held-out rewrite scores or independent evidence-level recall are claimed.
+- The default Windows environment in the project contains the lightweight API and test dependencies. The separate integration environment in the default runtime folder under `compat-312` contains all extras. Both use the same source package. Keep all local environments and runtime data outside deliverables.
 
 ## Task 01 verification
 
 On Windows x64 with PowerShell 5.1, Python 3.12.10 and pip 25.0.1, the following checks passed.
 
 - Created a fresh `.venv` with system packages excluded and verified its interpreter and isolation.
-- Installed `hybrid-rag` in editable mode with the `test` extra and repeated the install successfully. The package declares no runtime dependencies.
+- Installed `hybrid-rag` in editable mode with the `test` extra and repeated the install successfully. Task 01 had no runtime dependencies.
 - `pip check` reported no broken requirements.
 - Pytest 9.0.3 discovered one smoke test and it passed. The test imports the package and reads its installed version.
 - From outside the project, Python in isolated mode resolved the package to `src/hybrid_rag/__init__.py`. The same test passed there.
 
-See the [Windows setup and verification commands](README.md#windows-setup). No known Task 01 blockers remain. Only the local Windows configuration has been verified. Model compatibility, retrieval quality and latency remain unmeasured.
+See the [Windows setup and verification commands](README.md#windows-setup). No known Task 01 blockers remain.
 
 ## Engineering decisions
 
 - Use a `src` layout and an editable install. This adds an installation step, but tests can catch missing package installation and source edits take effect immediately.
 - Use Flit Core with static metadata for a single Python package. It needs little configuration. Revisit the backend if the project ever needs a custom build.
-- Keep pytest in the optional `test` extra. Pin the build backend and test runner directly. Their indirect dependencies can still change.
+- Keep pytest in the optional `test` extra. Pin direct dependencies. Indirect dependencies can still change.
+- Use the searchable [engineering notes](docs/DESIGN.md) for the rationale behind section-aware parsing, BM25 postings, normalized exact search, rank fusion, guarded rewriting and extractive answers.
 - Establish a measurable BM25 baseline before testing semantic search, fusion, reranking and rewriting separately. Keep development queries separate from held-out evaluation. Preserve versioned source references and keep downloaded data, model weights, indexes and secrets out of deliverables.
 
 **Aspirational targets** include 250+ documents, 6,500+ meaningful chunks, 200+ held-out queries, 92% Recall@5, 39.3% relative MRR@10 improvement over BM25 and average retrieval below 500 ms. Report measured outcomes even when they fall short.
 
-## Approved task checklist
+## Roadmap and checklist
 
-A check marks local implementation and verification. Owner review is tracked separately above. Parentheses list prerequisite task numbers.
+A check marks local implementation and verification. Open items have partial evidence described above. With the owner's delegation, the provisional page benchmark allowed the retrieval experiments to proceed before independent human labeling, and the native Windows run proceeded without Docker. Parentheses retain the original roadmap prerequisites.
 
 ### 1. Project foundation
 
 - [x] 01 — Establish the Python package, isolated environment and Pytest smoke test.
-- [ ] 02 (01) — Define document, chunk and search-result models. Test round trips and invalid inputs.
-- [ ] 03 (01) — Configure runtime paths. Test overrides, invalid settings and temporary directories.
-- [ ] 04 (02) — Implement retrieval metrics. Verify recall, hit rate, MRR, precision and nDCG against hand calculations.
+- [x] 02 (01) — Define document, chunk and search-result models. Test round trips and invalid inputs.
+- [x] 03 (01) — Configure runtime paths. Test overrides, invalid settings and temporary directories.
+- [x] 04 (02) — Implement retrieval metrics. Verify recall, hit rate, MRR, precision and nDCG against hand calculations.
 
 ### 2. Document ingestion
 
-- [ ] 05 (02, 03) — Define the source manifest. Validate versions, references and acquisition rules.
-- [ ] 06 (05) — Download and cache sources. Check failures, repeated requests and content hashes.
-- [ ] 07 (06) — Extract Python documentation. Check headings, paragraphs and code on fixtures and real pages.
-- [ ] 08 (07) — Clean and deduplicate text. Verify boilerplate removal and code preservation.
-- [ ] 09 (02, 08) — Chunk by structure. Verify stable IDs, metadata, boundaries and oversized sections.
-- [ ] 10 (03, 09) — Store processed records and run ingestion. Rebuild and reload the pilot without duplicates.
+- [x] 05 (02, 03) — Define the source manifest. Validate versions, references and acquisition rules.
+- [x] 06 (05) — Download and cache sources. Check failures, repeated requests and content hashes.
+- [x] 07 (06) — Extract Python documentation. Check headings, paragraphs and code on fixtures and real pages.
+- [x] 08 (07) — Clean and deduplicate text. Verify boilerplate removal and code preservation.
+- [x] 09 (02, 08) — Chunk by structure. Verify stable IDs, metadata, boundaries and oversized sections.
+- [x] 10 (03, 09) — Store processed records and run ingestion. Rebuild and reload the pilot without duplicates.
 
 ### 3. BM25 baseline
 
-- [ ] 11 (10) — Tokenize technical text. Test identifiers, SQL, errors and punctuation.
-- [ ] 12 (11) — Index and search with BM25. Verify rankings after reload and handle empty or unmatched queries.
-- [ ] 13 (04, 12) — Run a pilot benchmark. Reproduce per-query scores and record timings.
+- [x] 11 (10) — Tokenize technical text. Test identifiers, SQL, errors and punctuation.
+- [x] 12 (11) — Index and search with BM25. Verify rankings after reload and handle empty or unmatched queries.
+- [x] 13 (04, 12) — Run a pilot benchmark. Reproduce per-query scores and record timings.
 
 ### 4. Corpus and benchmark
 
-- [ ] 14 (10) — Add pandas documentation. Check API signatures, examples and source links.
-- [ ] 15 (10) — Add PostgreSQL documentation. Check SQL examples, anchors and tables.
-- [ ] 16 (10) — Add Spark documentation. Check guides and code examples.
-- [ ] 17 (10) — Add Airflow documentation. Check core versions and document provider scope.
-- [ ] 18 (14–17) — Rebuild the corpus. Audit counts, duplicates and extraction quality.
+- [x] 14 (10) — Add pandas documentation. Check API signatures, examples and source links.
+- [x] 15 (10) — Add PostgreSQL documentation. Check SQL examples, anchors and tables.
+- [x] 16 (10) — Add Spark documentation. Check guides and code examples.
+- [x] 17 (10) — Add Airflow documentation. Check core versions and document provider scope.
+- [x] 18 (14–17) — Rebuild the corpus. Audit counts, duplicates and extraction quality.
 - [ ] 19 (13, 18) — Define labeling rules and review 50 development questions, their evidence and split assignments.
 - [ ] 20 (19) — Review 80 held-out Python and pandas questions. Validate evidence and remove duplicates.
 - [ ] 21 (19) — Apply the same review to 120 PostgreSQL, Spark and Airflow questions.
@@ -76,33 +96,33 @@ A check marks local implementation and verification. Owner review is tracked sep
 
 ### 5. Semantic and hybrid retrieval
 
-- [ ] 23 (18) — Validate CPU inference on Windows. Record model revision, finite output dimensions and token limits.
-- [ ] 24 (23) — Generate embeddings in batches. Verify chunk mappings and repeatable dimensions.
-- [ ] 25 (24) — Build and reload FAISS indexes. Compare results with independent exact similarity calculations.
-- [ ] 26 (13, 19, 25) — Compare semantic retrieval and BM25 on the same development queries. Analyze latency and errors.
-- [ ] 27 (12, 25) — Implement reciprocal rank fusion. Check manual scores, duplicates, ties and missing candidates.
-- [ ] 28 (26, 27) — Integrate hybrid search. Compare all three modes and measure candidate recall.
+- [x] 23 (18) — Validate CPU inference on Windows. Record model revision, finite output dimensions and token limits.
+- [x] 24 (23) — Generate embeddings in batches. Verify chunk mappings and repeatable dimensions.
+- [x] 25 (24) — Build and reload FAISS indexes. Compare results with independent exact similarity calculations.
+- [x] 26 (13, 19, 25) — Compare semantic retrieval and BM25 on the same development queries. Analyze latency and errors.
+- [x] 27 (12, 25) — Implement reciprocal rank fusion. Check manual scores, duplicates, ties and missing candidates.
+- [x] 28 (26, 27) — Integrate hybrid search. Compare all three modes and measure candidate recall.
 
 ### 6. Reranking and rewriting
 
-- [ ] 29 (28) — Add optional cross-encoder reranking. Test ordering, failure and disabled mode.
-- [ ] 30 (29) — Compare reranking depths on development queries. Measure quality and latency.
-- [ ] 31 (28) — Add optional LLM query rewriting. Test identifier preservation, timeouts and fallback.
-- [ ] 32 (30, 31) — Evaluate rewriting with and without reranking. Select defaults using development results.
+- [x] 29 (28) — Add optional cross-encoder reranking. Test ordering, failure and disabled mode.
+- [x] 30 (29) — Compare reranking depths on development queries. Measure quality and latency.
+- [x] 31 (28) — Add optional LLM query rewriting. Test identifier preservation, timeouts and fallback.
+- [x] 32 (30, 31) — Evaluate rewriting with and without reranking. Select defaults using development results.
 
 ### 7. Grounded answers
 
-- [ ] 33 (32) — Select evidence. Check token budgets, deduplication and source IDs.
-- [ ] 34 (31, 33) — Generate cited answers. Test evidence support, invalid citations and provider failure.
-- [ ] 35 (34) — Evaluate abstention and grounding on development cases, including misleading document instructions.
+- [x] 33 (32) — Select evidence. Check token budgets, deduplication and source IDs.
+- [x] 34 (31, 33) — Generate cited answers. Test evidence support, invalid citations and provider failure.
+- [x] 35 (34) — Evaluate abstention and grounding on development cases, including misleading document instructions.
 
 ### 8. Application and deployment
 
-- [ ] 36 (35) — Serve search, answers and health through FastAPI. Test schemas, validation and unavailable components.
+- [x] 36 (35) — Serve search, answers and health through FastAPI. Test schemas, validation and unavailable components.
 - [ ] 37 (36) — Build the Streamlit interface. Verify search, answers, citations and mode comparison in a browser.
 - [ ] 38 (36, 37) — Package with Docker. Check clean startup, runtime storage, API and interface.
 
 ### 9. Final evaluation and documentation
 
 - [ ] 39 (22, 32, 35, 38) — Run frozen comparisons. Preserve per-query results, timings, confidence intervals and failures.
-- [ ] 40 (39) — Document architecture, setup, results and limitations. Verify a clean local reproduction.
+- [x] 40 (39) — Document architecture, setup, results and limitations. Verify a clean local reproduction.

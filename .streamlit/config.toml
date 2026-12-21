@@ -1,0 +1,16 @@
+[theme]
+primaryColor = "#14776D"
+base = "light"
+backgroundColor = "#FCFDFC"
+secondaryBackgroundColor = "#EDF4F2"
+textColor = "#172C36"
+
+[browser]
+gatherUsageStats = false
+
+[client]
+toolbarMode = "minimal"
+
+[server]
+fileWatcherType = "none"
+headless = true

@@ -1,0 +1,200 @@
+python-11	python/re	What is the difference between re.search and re.match?
+python-12	python/pickle	Why is unpickling untrusted Python data dangerous?
+python-13	python/copy	When does a deep copy duplicate more than a shallow copy?
+python-14	python/bisect	How do I locate an insertion point in an already sorted list?
+python-15	python/heapq	Which heapq operation removes the smallest item?
+python-16	python/dataclasses	How does field(default_factory=list) affect dataclass instances?
+python-17	python/typing	How can I annotate optional dictionary keys with NotRequired?
+python-18	python/abc	How do I prevent instantiation of a class with abstract methods?
+python-19	python/contextlib	How do I turn a generator into a context manager?
+python-20	python/io	What is the difference between BytesIO and StringIO?
+python-21	python/os	How can os.walk skip selected directories during traversal?
+python-22	python/sys	Where does Python expose the arguments passed to a script?
+python-23	python/argparse	How can argparse reject a value outside a fixed list of choices?
+python-24	python/subprocess	How do I capture both output streams when running an external command in Python?
+python-25	python/multiprocessing	Why must a multiprocessing program protect its entry point when using spawn?
+python-26	python/threading	How do I wait until a Python thread has terminated?
+python-27	python/concurrent.futures	What does Future.result do when the callable raises an exception?
+python-28	python/queue	Why does Queue.join keep waiting after I get every item?
+python-29	python/socket	Which socket method sends all bytes or raises an exception?
+python-30	python/urllib.request	How do I send a POST request using urllib.request?
+python-31	python/http.client	How does HTTPConnection retrieve a server response?
+python-32	python/ssl	What certificate checks are enabled by ssl.create_default_context?
+python-33	python/hashlib	How can I compute a file digest with hashlib?
+python-34	python/secrets	How does secrets.compare_digest compare two strings?
+python-35	python/random	How do random.sample and choices differ when selecting multiple items?
+python-36	python/math	How do I compare two floating point values with a tolerance in Python?
+python-37	python/decimal	How can I round a Decimal to a fixed number of places?
+python-38	python/fractions	How can I approximate a decimal as a rational number with a bounded denominator?
+python-39	python/statistics	How does median handle a dataset with an even number of values?
+python-40	python/time	Which Python clock should I use to time a short operation?
+python-41	python/zoneinfo	How does ZoneInfo handle the clock moving backwards during a daylight saving transition?
+python-42	python/glob	How do I match files in nested directories with a recursive wildcard pattern?
+python-43	python/tempfile	How can I automatically remove a temporary directory when a block exits?
+python-44	python/shutil	Which Python file copy operation tries to preserve metadata?
+python-45	python/zipfile	How can I test the integrity of all members of a ZIP archive?
+python-46	python/gzip	How do I read a gzip file in text mode?
+python-47	python/tarfile	How can extraction filters restrict the contents extracted from tar archives?
+python-48	python/configparser	How do I get a boolean setting from an INI file?
+python-49	python/unittest	How can a Python unit test check for an expected exception?
+python-50	python/venv	How do I create an isolated Python environment on Windows?
+pandas-11	pandas/user_guide/duplicates	How do I disallow duplicate labels on an existing DataFrame?
+pandas-12	pandas/user_guide/text	How do I split a pandas string column into several columns?
+pandas-13	pandas/user_guide/scale	How can I reduce memory use when reading more data than fits in RAM?
+pandas-14	pandas/user_guide/style	How do I highlight the largest values in a DataFrame for display?
+pandas-15	pandas/user_guide/basics	How do pandas objects align when performing arithmetic?
+pandas-16	pandas/user_guide/options	How can I temporarily display more DataFrame rows and then restore the original option?
+pandas-17	pandas/user_guide/advanced	How do I slice several levels of a pandas MultiIndex?
+pandas-18	pandas/user_guide/copy_on_write	Why does chained assignment stop working with Copy-on-Write?
+pandas-19	pandas/user_guide/sparse	How does a pandas sparse array choose which values to omit?
+pandas-20	pandas/user_guide/gotchas	Why is testing a pandas Series in an if statement ambiguous?
+pandas-21	pandas/reference/api/pandas.read_csv	How do I specify custom missing value markers in read_csv?
+pandas-22	pandas/reference/api/pandas.read_excel	How does read_excel select multiple worksheets by name?
+pandas-23	pandas/reference/api/pandas.read_parquet	Which argument limits the columns loaded by read_parquet?
+pandas-24	pandas/reference/api/pandas.concat	How can pandas.concat create a fresh integer index?
+pandas-25	pandas/reference/api/pandas.to_datetime	How can to_datetime convert mixed timezone offsets to UTC?
+pandas-26	pandas/reference/api/pandas.to_numeric	How do I replace invalid numbers with missing values during numeric conversion?
+pandas-27	pandas/reference/api/pandas.cut	How can I divide continuous values into bins of equal width in pandas?
+pandas-28	pandas/reference/api/pandas.qcut	How do I place values into four equal frequency buckets?
+pandas-29	pandas/reference/api/pandas.get_dummies	How do I convert a categorical variable into indicator columns?
+pandas-30	pandas/reference/api/pandas.crosstab	How can pandas.crosstab normalize counts by row?
+pandas-31	pandas/reference/api/pandas.DataFrame.merge	How does DataFrame.merge validate that both join keys are unique?
+pandas-32	pandas/reference/api/pandas.DataFrame.apply	How do I apply a function to each row of a DataFrame?
+pandas-33	pandas/reference/api/pandas.DataFrame.sort_values	How can I sort a DataFrame by two columns in different directions?
+pandas-34	pandas/reference/api/pandas.DataFrame.drop_duplicates	How can I keep only the last duplicate based on a subset of columns?
+pandas-35	pandas/reference/api/pandas.DataFrame.query	How do I reference a local variable inside DataFrame.query?
+pandas-36	pandas/reference/api/pandas.DataFrame.explode	How do I expand a list in a DataFrame cell into separate rows?
+pandas-37	pandas/reference/api/pandas.DataFrame.join	How do I add columns from another DataFrame using its index as the key?
+pandas-38	pandas/reference/api/pandas.DataFrame.pivot_table	How do I add grand totals to a pandas pivot table?
+pandas-39	pandas/reference/api/pandas.DataFrame.rolling	How do I require a minimum number of observations for DataFrame.rolling?
+pandas-40	pandas/reference/api/pandas.DataFrame.assign	How can I add a calculated column without mutating my original DataFrame?
+pandas-41	pandas/reference/api/pandas.DataFrame.rename	How can I make DataFrame.rename raise an error for an unknown label?
+pandas-42	pandas/reference/api/pandas.DataFrame.fillna	How do I fill null cells with a different value for each column?
+pandas-43	pandas/reference/api/pandas.DataFrame.astype	How can DataFrame.astype set different data types on selected columns?
+pandas-44	pandas/reference/api/pandas.DataFrame.resample	Which option controls interval labels during DataFrame.resample?
+pandas-45	pandas/reference/api/pandas.DataFrame.melt	How do I keep identifier columns when unpivoting wide data?
+pandas-46	pandas/reference/api/pandas.DataFrame.to_sql	How does DataFrame.to_sql handle an existing table?
+pandas-47	pandas/reference/api/pandas.Series.map	How do I skip missing values when mapping a function over a Series?
+pandas-48	pandas/reference/api/pandas.Series.value_counts	How do I include missing entries in Series.value_counts?
+pandas-49	pandas/reference/api/pandas.Series.str.contains	How do I search for literal punctuation using Series.str.contains?
+pandas-50	pandas/reference/api/pandas.Series.shift	What changes when I give Series.shift a frequency?
+postgres-11	postgres/indexes-unique	Can a PostgreSQL unique index treat nulls as equal?
+postgres-12	postgres/indexes-index-only-scans	When can an index-only scan avoid visiting heap pages?
+postgres-13	postgres/using-explain	How do I interpret cost and estimated rows in a PostgreSQL query plan?
+postgres-14	postgres/performance-tips	Which tools help investigate a slow PostgreSQL query?
+postgres-15	postgres/explicit-locking	Which table lock modes conflict with ACCESS SHARE?
+postgres-16	postgres/transaction-iso	What snapshot does each statement see under Read Committed in PostgreSQL?
+postgres-17	postgres/mvcc-intro	Why can PostgreSQL readers and writers proceed concurrently?
+postgres-18	postgres/ddl-constraints	How can a foreign key remove dependent rows automatically?
+postgres-19	postgres/ddl-partitioning	What is partition pruning in PostgreSQL?
+postgres-20	postgres/ddl-rowsecurity	What happens when PostgreSQL row security is enabled without policies?
+postgres-21	postgres/ddl-schemas	How does PostgreSQL choose a schema for an unqualified table name?
+postgres-22	postgres/datatype-json	What are the storage differences between json and jsonb?
+postgres-23	postgres/datatype-numeric	What happens when a numeric value exceeds the declared scale?
+postgres-24	postgres/datatype-datetime	How does PostgreSQL store timestamps with time zone?
+postgres-25	postgres/arrays	How can a PostgreSQL array column be accessed using subscripts?
+postgres-26	postgres/functions-json	How do I expand a JSON array to a set of rows in PostgreSQL?
+postgres-27	postgres/functions-string	How do I trim whitespace from both ends of a PostgreSQL string?
+postgres-28	postgres/functions-datetime	How does date_trunc change a timestamp?
+postgres-29	postgres/functions-aggregate	Which PostgreSQL aggregate collects input values into an array?
+postgres-30	postgres/functions-window	How do rank and dense_rank differ in PostgreSQL?
+postgres-31	postgres/functions-conditional	How does PostgreSQL COALESCE decide which value to return?
+postgres-32	postgres/functions-subquery	What happens when a NOT IN subquery returns a null value?
+postgres-33	postgres/functions-matching	How can I do case insensitive pattern matching with ILIKE?
+postgres-34	postgres/functions-array	What does unnest do to arrays of different lengths?
+postgres-35	postgres/sql-createindex	How do I build a PostgreSQL index without blocking concurrent writes?
+postgres-36	postgres/sql-vacuum	How does VACUUM FULL differ from ordinary VACUUM?
+postgres-37	postgres/sql-analyze	Which SQL command updates PostgreSQL statistics for the planner?
+postgres-38	postgres/sql-insert	How can ON CONFLICT update an existing row during an insert?
+postgres-39	postgres/sql-update	How can a PostgreSQL UPDATE return the changed rows?
+postgres-40	postgres/sql-delete	How can I delete PostgreSQL rows using another table as a condition?
+postgres-41	postgres/sql-copy	How does COPY interpret a filename versus STDIN?
+postgres-42	postgres/sql-createtable	How can I create a PostgreSQL temporary table dropped at commit?
+postgres-43	postgres/sql-altertable	How do I change the type of a column with a custom conversion expression?
+postgres-44	postgres/sql-select	How can concurrent PostgreSQL workers skip locked rows when selecting jobs?
+postgres-45	postgres/sql-grant	How can I give a role permission to read a PostgreSQL table?
+postgres-46	postgres/sql-explain	Does EXPLAIN ANALYZE actually execute a data modifying statement?
+postgres-47	postgres/app-psql	How do I send query output to a file from the psql terminal?
+postgres-48	postgres/backup-dump	How do I restore a plain text SQL dump in PostgreSQL?
+postgres-49	postgres/routine-vacuuming	Why does PostgreSQL need to vacuum tables regularly?
+postgres-50	postgres/wal-intro	How does write-ahead logging allow database recovery after a crash?
+spark-11	spark/running-on-yarn	How is the Spark driver placed in YARN client mode?
+spark-12	spark/running-on-kubernetes	How can I supply a container image when launching Spark on Kubernetes?
+spark-13	spark/configuration	Which configuration value controls memory for each Spark executor?
+spark-14	spark/monitoring	How can I inspect a finished Spark application in the history server?
+spark-15	spark/tuning	What Spark serializer can reduce network overhead for Java objects?
+spark-16	spark/job-scheduling	How do I share resources fairly among multiple Spark jobs?
+spark-17	spark/security	How does Spark authenticate internal network connections?
+spark-18	spark/hardware-provisioning	What storage hardware is recommended for Spark shuffle data?
+spark-19	spark/building-spark	How do I package Spark from source with Maven?
+spark-20	spark/spark-connect-overview	How does Spark Connect separate the client application from the Spark driver?
+spark-21	spark/sql-getting-started	How do I register a DataFrame as a temporary view for a Spark SQL query?
+spark-22	spark/sql-data-sources	Which structured data source formats does Spark SQL support?
+spark-23	spark/sql-performance-tuning	How can adaptive query execution coalesce Spark shuffle partitions?
+spark-24	spark/sql-pyspark-pandas-with-arrow	How do I enable Arrow when converting a Spark DataFrame to pandas?
+spark-25	spark/sql-distributed-sql-engine-spark-sql-cli	How can I execute a script through the Spark SQL command line?
+spark-26	spark/sql-data-sources-parquet	How do I enable schema merging when reading Parquet in Spark?
+spark-27	spark/sql-data-sources-json	How does Spark read a JSON file that spans multiple lines?
+spark-28	spark/sql-data-sources-csv	Which Spark CSV option treats the first row as column names?
+spark-29	spark/sql-data-sources-jdbc	How does numPartitions affect concurrency for Spark JDBC reads?
+spark-30	spark/sql-data-sources-hive-tables	How do I enable Hive support in a SparkSession?
+spark-31	spark/sql-data-sources-generic-options	How can I skip corrupt files when loading data with Spark?
+spark-32	spark/sql-ref-syntax-qry-select-join	Which Spark SQL join keeps left rows with no matching right row?
+spark-33	spark/sql-ref-syntax-qry-select-window	How does Spark SQL specify a window frame relative to the current row?
+spark-34	spark/sql-ref-null-semantics	How does Spark SQL compare two nulls with the null safe equality operator?
+spark-35	spark/sql-ref-syntax-qry-select-groupby	How do GROUPING SETS work in Spark SQL?
+spark-36	spark/ml-statistics	How do I compute a correlation matrix using Spark ML?
+spark-37	spark/ml-pipeline	What distinguishes an estimator from a transformer in a Spark pipeline?
+spark-38	spark/ml-features	How do I combine feature columns with VectorAssembler?
+spark-39	spark/ml-classification-regression	How can I train a random forest classifier with Spark ML?
+spark-40	spark/ml-clustering	Which clustering algorithms are available through the Spark DataFrame API?
+spark-41	spark/ml-collaborative-filtering	How does Spark ALS support implicit user feedback?
+spark-42	spark/ml-frequent-pattern-mining	How do I mine association rules from transactions with Spark FP-growth?
+spark-43	spark/ml-tuning	How does Spark TrainValidationSplit reduce the cost of model selection?
+spark-44	spark/mllib-data-types	How are sparse vectors represented in the RDD based MLlib API?
+spark-45	spark/mllib-statistics	How do I compute column summary statistics for an RDD of vectors?
+spark-46	spark/mllib-dimensionality-reduction	How does Spark use truncated SVD for dimensionality reduction?
+spark-47	spark/mllib-evaluation-metrics	What metrics can MLlib calculate for binary classifiers?
+spark-48	spark/mllib-optimization	How does stochastic gradient descent update MLlib model weights?
+spark-49	spark/structured-streaming-kafka-integration	What Kafka starting offsets can I choose for a new Spark streaming query?
+spark-50	spark/sql-ref-syntax-qry-select-hints	Which SQL hint asks Spark to broadcast a join relation?
+airflow-11	airflow/core-concepts/debug	How can I debug an Airflow DAG with dag.test?
+airflow-12	airflow/core-concepts/objectstorage	How can I use a path object for remote object storage in Airflow?
+airflow-13	airflow/authoring-and-scheduling/plugins	When does Airflow load installed plugins?
+airflow-14	airflow/authoring-and-scheduling/deferring	How can an Airflow operator wait for a trigger without occupying a worker?
+airflow-15	airflow/authoring-and-scheduling/dagfile-processing	What processes parse Airflow DAG files?
+airflow-16	airflow/authoring-and-scheduling/serializers	How does Airflow serialize a custom object for exchange between components?
+airflow-17	airflow/authoring-and-scheduling/connections	Where can Airflow store credentials for external services?
+airflow-18	airflow/authoring-and-scheduling/dynamic-task-mapping	How can the scheduler create one task per item returned by an upstream task?
+airflow-19	airflow/authoring-and-scheduling/cron	What cron presets are available for Airflow DAG schedules?
+airflow-20	airflow/authoring-and-scheduling/timezone	How does Airflow handle daylight saving time in cron schedules?
+airflow-21	airflow/authoring-and-scheduling/datasets	How can updating a dataset trigger an Airflow DAG?
+airflow-22	airflow/authoring-and-scheduling/timetable	When is a custom Airflow timetable useful compared to a cron expression?
+airflow-23	airflow/administration-and-deployment/production-deployment	Why should I avoid SQLite for a production Airflow deployment?
+airflow-24	airflow/administration-and-deployment/lineage	How do Airflow tasks record input and output data lineage?
+airflow-25	airflow/administration-and-deployment/listeners	Which events can an Airflow listener observe?
+airflow-26	airflow/administration-and-deployment/dag-serialization	Why does Airflow store serialized DAGs in its metadata database?
+airflow-27	airflow/administration-and-deployment/modules_management	How do I avoid package name collisions when importing shared code in Airflow?
+airflow-28	airflow/administration-and-deployment/scheduler	How do multiple Airflow schedulers coordinate scheduling decisions?
+airflow-29	airflow/administration-and-deployment/pools	How can I limit concurrent Airflow tasks that access an external service?
+airflow-30	airflow/administration-and-deployment/cluster-policies	How can I enforce a company policy when an Airflow task is created?
+airflow-31	airflow/administration-and-deployment/priority-weight	How does the downstream weight rule affect Airflow task priority?
+airflow-32	airflow/administration-and-deployment/logging-monitoring/logging-tasks	Where are the log files for individual Airflow task attempts stored?
+airflow-33	airflow/administration-and-deployment/logging-monitoring/metrics	How can I configure Airflow to send metrics to StatsD?
+airflow-34	airflow/administration-and-deployment/logging-monitoring/callbacks	Which callbacks run when an Airflow task fails?
+airflow-35	airflow/administration-and-deployment/logging-monitoring/check-health	How can an external monitor check the health of the Airflow scheduler?
+airflow-36	airflow/howto/usage-cli	How do I format the output of Airflow CLI commands for scripts?
+airflow-37	airflow/howto/add-dag-tags	How can I filter the Airflow web interface using DAG tags?
+airflow-38	airflow/howto/notifications	How can I send an alert using an Airflow notifier?
+airflow-39	airflow/howto/set-config	What is the precedence of Airflow environment variables and configuration files?
+airflow-40	airflow/howto/set-up-database	Which metadata database engines can Airflow use?
+airflow-41	airflow/howto/custom-operator	What methods do I implement to create a custom Airflow operator?
+airflow-42	airflow/howto/connection	How can I define an Airflow connection using an environment variable?
+airflow-43	airflow/howto/variable	How should I name an environment variable for an Airflow Variable?
+airflow-44	airflow/howto/setup-and-teardown	How can I ensure a cleanup task runs if a work task fails in Airflow?
+airflow-45	airflow/howto/dynamic-dag-generation	How can I generate DAGs from metadata with a stable task order?
+airflow-46	airflow/howto/operator/bash	How does the BashOperator treat exit code 99?
+airflow-47	airflow/howto/operator/python	How do I run a Python callable in a separate virtual environment in Airflow?
+airflow-48	airflow/best-practices	Why should an Airflow DAG avoid expensive top-level Python code?
+airflow-49	airflow/templates-ref	Which Airflow template variable contains the beginning of a data interval?
+airflow-50	airflow/faq	Why has my scheduled Airflow DAG failed to start?

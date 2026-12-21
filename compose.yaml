@@ -1,0 +1,27 @@
+services:
+  api:
+    build:
+      context: .
+      target: api
+    ports:
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - corpus:/data
+    healthcheck:
+      test: ["CMD", "python", "-c", "import json, urllib.request as u; assert json.load(u.urlopen('http://127.0.0.1:8000/health'))['ready']"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+  ui:
+    build:
+      context: .
+      target: ui
+    environment:
+      HYBRID_RAG_API: http://api:8000
+    ports:
+      - "127.0.0.1:8501:8501"
+    depends_on:
+      api:
+        condition: service_healthy
+volumes:
+  corpus:
