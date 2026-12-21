@@ -101,6 +101,54 @@ The command checks the development question hash, ordered corpus fingerprint, ev
 
 Open the local HTML file and use **Save review as JSON** before closing or refreshing. The exported file contains the corpus fingerprint, development IDs, reviewer grades and notes. Unreviewed grades remain null. Keep this file and the HTML containing source passages in local storage. No benchmark changes are applied automatically.
 
+## Python and pandas evidence review
+
+The [review table](python_pandas_review.tsv) covers the 40 Python and 40 pandas questions in the frozen evaluation split. It stores 114 example passage IDs with expected facts and source links. Each row also preserves the five hybrid passage IDs in rank order. These records let someone review the same results offline without rerunning a model or sharing the downloaded text.
+
+### What the five results support
+
+Read the five passages together, including results from other pages. A usable procedure or the requested fact is **sufficient**. A useful clue with a missing step or distinction is **partial**. A **miss** supplies no usable answer to the requested operation. Equivalent procedures count. Only the text in those five passages earns credit. The reference examples help assess the answer and can sit outside those five.
+
+| Assistant assessment | Sufficient | Partial | Miss | Intended page present |
+| --- | ---: | ---: | ---: | ---: |
+| Python | 37 | 1 | 2 | 39/40 |
+| pandas | 36 | 2 | 2 | 38/40 |
+| Total | 73 | 3 | 4 | 77/80 |
+
+These are **provisional retrieval judgments**. No answers were generated or graded for this batch. Independent review and exhaustive evidence labels remain open. Keep the original intended-page scores unchanged. No tuning decisions should use this review.
+
+The `support_ranks` column points to one set of useful results using one-based ranks. A dash means none. A note explains each partial judgment, miss or use of a different evidence set. In 54 cases the top five contained the entire reference set. A further 19 had sufficient alternative evidence. Counting exact reference IDs alone would miss those alternatives.
+
+| Question | First intended page rank | What the reviewer should check |
+| --- | ---: | --- |
+| `python-36` | 6 | The first five results cover decimal comparisons. Rank 6 gives the tolerance formula. The preceding chunk with the `math.isclose` signature is absent from the top 20. |
+| `pandas-26` | 7 | Rank 4 in the [conversion guide](https://pandas.pydata.org/pandas-docs/version/2.3.3/user_guide/basics.html#object-conversion) supplies `errors='coerce'` and the NaN outcome. The draft gives partial credit because the passage omits `to_numeric`. |
+| `pandas-40` | 6 | The first five discuss window calculations and mutation inside user functions. Rank 6 explains how `assign` produces a new frame. |
+| `python-27` | 1 | The page is present but the rule that `Future.result()` re-raises the exception is at rank 10. |
+| `pandas-12` | 3 | The text guide is present. The example using `str.split(..., expand=True)` appears at rank 15. |
+
+The three page misses had first-page ranks of 1, 3 and 2 respectively in semantic search alone. Fusion combines ranks of **individual passages**. For example, the numeric conversion reference first appeared at rank 14 in BM25, but the particular chunk that placed third in semantic search was twentieth in BM25. Treating a page's best ranks as two votes for a single passage would misrepresent the experiment.
+
+### Duplicate and split review
+
+The 80 intended pages are distinct and disjoint from development. Normalizing whitespace and case found no duplicate questions across the three splits. As an additional screen, we encoded the question text with the pinned MiniLM encoder, compared all 3,160 pairs within this batch and all 15,200 pairs against the other questions, and inspected the eight internal and six external pairs with cosine similarity at least 0.55. This threshold flags candidates for reading. It cannot establish equivalence.
+
+No internal pair required the same answer. For example, `pandas-37` joins on an index and `pandas-40` computes a column. The closest external pair concerned arithmetic alignment and column concatenation, which require different operations. **Flag for adjudication** — `python-42` and development question `python-04` both allow a recursive `Path.glob` example. Consider explicitly scoping the evaluation question to the `glob` module or replacing it before a future freeze. Keep both original rows to reproduce the historical run.
+
+### Review locally
+
+From the project root, use the cached `chunks.jsonl` matching the reference corpus. Pick a new output path for each copy.
+
+```powershell
+$runtime = if ($env:HYBRID_RAG_HOME) { $env:HYBRID_RAG_HOME } else { Join-Path $env:LOCALAPPDATA 'HybridRAG' }
+$page = Join-Path $runtime 'runs\python-pandas-review-copy.html'
+.\.venv\Scripts\python.exe -I -B -m hybrid_rag.evaluation_review --output $page
+```
+
+The command checks the evaluation file hash, the ordered corpus IDs, reference links, question coverage and the ordered top-five IDs. The ranking checksum covers one line per question in evaluation order, with a tab between the ID and comma-separated result IDs, LF separators and no trailing newline. To verify against an original run, compare each row with `ranked[:5]` for that ID on every hybrid pass in `runs/evaluation-core.json`.
+
+Open the private HTML file and expand the retrieved passages. Record your decision before opening the draft. Use the note field to flag missing details, other valid answers or split concerns. **Save review as JSON** exports your own decisions. Pending grades remain null. Keep the HTML and exported JSON local. Existing files are protected and no labels are applied automatically.
+
 ## Reproduce the measurements
 
 From the project root, follow [the setup guide](../README.md) and download all three models. Use the reference cache or a fresh acquisition that passes `--lock configs/snapshot.json`. Keep other CPU-heavy jobs stopped. Names below are examples. Each run needs a new name to preserve completed and interrupted evidence.

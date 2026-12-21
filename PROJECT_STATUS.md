@@ -2,16 +2,21 @@
 
 ## Resume here
 
-**Task 19 is ready for owner review.** 34 of the 40 roadmap items have local implementation and verification, plus the isolated compatibility task. The owner retains all version control and publication. Task 19's proposed judgments still need independent review.
+**Task 20 is ready for owner review.** 35 of the 40 roadmap items have local implementation and verification, plus the isolated compatibility task. The owner retains all version control and publication. The Task 19 and 20 judgments still need independent review.
 
-**Stopping point, 21 December 2026.** All 50 development questions were checked against the original documentation snapshot. The [draft review](benchmarks/development_review.tsv) is separate from the frozen inputs. Open `runs/development-review.html` under the runtime directory to grade the saved answers and export independent decisions. [Labeling rules and local review instructions](benchmarks/README.md#development-evidence-review) explain the workflow. No independent grades were entered or inferred.
+**Stopping point, 21 December 2026.** The [Python and pandas review](benchmarks/python_pandas_review.tsv) covers all 80 held-out questions in those two sources. Under the runtime directory, open `runs/python-pandas-review.html` to review retrieval and `runs/development-review.html` to grade the 50 saved development answers. Follow the [evaluation instructions](benchmarks/README.md#python-and-pandas-evidence-review) or [development instructions](benchmarks/README.md#development-evidence-review) to export decisions. No independent grades were entered or inferred.
 
-**Next proposed task — 20.** Review the 80 held-out Python and pandas questions, starting with the three hybrid misses `python-36`, `pandas-26` and `pandas-40`. Keep any revised judgments separate from the original benchmark. No held-out labels or rankings were changed during Task 19.
+**Next proposed task — 21.** Review 120 held-out PostgreSQL, Spark and Airflow questions, including the remaining five hybrid page misses. Keep the original benchmark frozen. Task 21 has not started.
 
 - Read the local project instructions in `AGENTS.md` before working. The owner alone handles version control and publication. Never access Git or GitHub, even for inspection.
 - Update this file as work proceeds. Keep machine-generated evidence distinct from human review.
 
 ### Final verification
+
+- Task 20 recorded 114 reference passages for 80 questions. The frozen hybrid top five included the intended page 77 times. The assistant's draft found sufficient evidence for 73 questions, partial evidence for 3 and a miss for 4. Two page hits lacked the decisive passage. The numeric conversion page miss had partial evidence in the user guide. No held-out answers were generated. These judgments cannot establish answer accuracy or exhaustive evidence recall.
+- Rebuilt the 421 distinct reference and retrieved passages from 103 cached, hash-checked pages and verified 232 section links. All 1,280 saved method records for the batch matched the page ranks, including 400 hybrid records matching the stored top five. Preserved the questions, corpus, results, ranks and development review. The separate review table records alternatives without changing retrieval or tuning on held-out data.
+- No duplicate text or equivalent internal question pair was identified. Screened 18,360 question pairs involving this batch with MiniLM and inspected 14 pairs at cosine similarity of at least 0.55. Flagged possible overlap between `python-42` and development question `python-04` for adjudication before a future freeze. No question was removed.
+- After Task 20, all 62 tests passed in the full environment with one Starlette/AnyIO deprecation warning. All 25 focused review tests passed in the lightweight environment. Checked all 514 displayed texts and links, overwrite protection and simulated JSON exports for both review pages. Visual browser operation and actual downloads were not tested.
 
 - Task 19 verified 50 source page hashes, 70 example passages, 52 section anchors and 44 saved quotes in the original top-five BM25 results. The provisional assessment was 11 sufficient, 11 partial, 22 misses and 6 abstentions. These judgments are assistant-authored and do not establish held-out answer accuracy.
 - The three question sets, reference scores, rank table, snapshot and saved answer log were unchanged. The split screen found no equivalent intent among the 12 closest development pairs and the 12 closest cross-split pairs involving development. This was a limited check.
@@ -36,7 +41,7 @@ The answer audit produced 44 verified quotations and 6 abstentions on 50 develop
 
 ### Remaining checks
 
-- Tasks 19–22. The development, evaluation and unsupported question sets contain 50, 200 and 20 entries. Independent human judgments, held-out evidence review and the broader intent audit remain open. Review sheets are under the runtime folder in `runs/`.
+- Tasks 19–22. Draft reviews cover 50 development answers and 80 of 200 held-out retrieval questions. The remaining 120 held-out questions, 20 unsupported cases, broader intent audit and independent judgments remain open. Review sheets are under the runtime folder in `runs/`.
 - Task 37. Streamlit AppTest exercised keyword and hybrid comparison, a selected quote and source links through a live local FastAPI server. Both services responded on loopback. Visual browser inspection was unavailable because neither the browser host nor the native UI connection was reachable.
 - Task 38. Docker Compose configuration validated. The local Docker Desktop engine was stopped, so the image build and container startup remain unverified.
 - Task 39. The core retrieval comparison is complete. Rewriting was evaluated on a five-question development pilot. No held-out rewrite scores or independent evidence-level recall are claimed.
@@ -98,7 +103,7 @@ A check marks local implementation and verification. Open items have partial evi
 - [x] 17 (10) — Add Airflow documentation. Check core versions and document provider scope.
 - [x] 18 (14–17) — Rebuild the corpus. Audit counts, duplicates and extraction quality.
 - [x] 19 (13, 18) — Define labeling rules and review 50 development questions, their evidence and split assignments. Local draft verified, independent grades pending.
-- [ ] 20 (19) — Review 80 held-out Python and pandas questions. Validate evidence and remove duplicates.
+- [x] 20 (19) — Review 80 held-out Python and pandas questions. Evidence verified, no confirmed duplicate to remove. One cross-split overlap flagged for independent review.
 - [ ] 21 (19) — Apply the same review to 120 PostgreSQL, Spark and Airflow questions.
 - [ ] 22 (20, 21) — Review 20 unanswerable cases. Check leakage, balance and evidence before freezing the benchmark.
 

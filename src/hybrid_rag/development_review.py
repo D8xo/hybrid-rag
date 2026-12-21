@@ -12,6 +12,7 @@ from .corpus import digest
 from .evaluation import questions
 from .index import fingerprint
 from .ingestion import load_chunks
+from .review_page import passage, reference_passages, write_review
 
 GRADES = ("sufficient", "partial", "miss", "abstained")
 
@@ -59,13 +60,7 @@ def checked_evidence(q, row, answer, chunks, corpus):
                 or answer["answer"] not in " ".join(source.text.split())):
             raise ValueError(f"Unverified quote for {q.id}")
 
-    ids = row["evidence_ids"].split(",")
-    evidence = [chunks.get(key) for key in ids]
-    if len(ids) != len(set(ids)) or any(c is None or c.document.document_id != q.page for c in evidence):
-        raise ValueError(f"Missing, duplicate or wrong-page evidence for {q.id}")
-    if list(dict.fromkeys(c.link for c in evidence)) != row["source_urls"].split():
-        raise ValueError(f"Source mismatch for {q.id}")
-    return evidence
+    return reference_passages(q, row, chunks)
 
 
 def card(q, row, answer, evidence):
@@ -73,11 +68,7 @@ def card(q, row, answer, evidence):
     if answer["citations"]:
         url = escape(answer["citations"][0]["url"])
         link = f'<a href="{url}" target="_blank" rel="noreferrer">Check returned source ↗</a>'
-    passages = "".join(
-        f'<h4><a href="{escape(c.link)}" target="_blank" rel="noreferrer">'
-        f'{escape(c.section)} · {c.position}</a></h4><pre>{escape(c.text)}</pre>'
-        for c in evidence
-    )
+    passages = "".join(passage(c) for c in evidence)
     choices = "".join(f"<option>{grade}</option>" for grade in GRADES)
     return f"""
     <article id="{escape(q.id)}">
@@ -113,52 +104,14 @@ def render(folder: Path, home: Path, audit: Path, output: Path):
         answer = answers[q.id]
         evidence = checked_evidence(q, row, answer, chunks, corpus)
         cards.append(card(q, row, answer, evidence))
-    with output.open("x", encoding="utf-8") as file:
-        file.write(PAGE.replace("CORPUS_ID", corpus) + "".join(cards) + "</main></body></html>")
-    return Counter(row["draft_grade"] for _, row in rows)
-
-
-PAGE = """<!doctype html><html lang="en"><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Hybrid RAG · Development review</title>
-<style>
-body{margin:0;background:#eef4f4;color:#142d36;font:16px/1.55 system-ui}
-main{max-width:850px;margin:auto;padding:18px} h1,h2{line-height:1.2}
-article{padding:24px;background:white;margin:20px 0;border:1px solid #cededc;border-radius:14px}
-small,summary,a{color:#09665d;font-weight:600} details{margin:16px 0}
-button,summary{cursor:pointer} blockquote{margin:10px 0;padding:14px;background:#f0f5fa}
-pre,blockquote{white-space:pre-wrap;overflow-wrap:anywhere} pre{font-size:14px}
-nav{position:sticky;top:0;padding:12px 0;background:#eef4f4;border-bottom:1px solid #afc9c7}
-input,select,button{padding:8px;font:inherit;max-width:90%;border:1px solid #90afad;border-radius:6px}
-label{display:inline-block;margin:6px 10px 6px 0} button{background:#09665d;color:white}
-</style>
-<body><main><small>HYBRID RAG / DEVELOPMENT</small><h1>Does the quote answer the question?</h1>
-<p>Grade the displayed answer on its own. Check the reference for supporting facts.
+    write_review(
+        output, cards, split="development", name="development", corpus=corpus,
+        title="Development review", heading="Does the quote answer the question?",
+        instructions="""Grade the displayed answer on its own. Check the reference for supporting facts.
 Use <b>sufficient</b> for a usable answer, <b>partial</b> for missing steps, <b>miss</b> for an
-unhelpful or wrong answer, and <b>abstained</b> when no quote was offered.</p>
-<p>Selections stay on this page. Save your review before closing or refreshing.
-The export includes your decisions only. Pending rows stay pending.</p>
-<nav><button type="button" onclick="saveReview()">Save review as JSON</button>
-<span id="count">0 of 50 graded</span></nav>
-<script>
-function decisions() {
-  return Array.from(document.querySelectorAll('article'), a => ({
-    id:a.id, grade:a.querySelector('select').value || null, note:a.querySelector('input').value
-  }));
-}
-document.addEventListener('change', () => {
-  const rows=decisions();
-  document.getElementById('count').textContent=rows.filter(r=>r.grade).length+' of '+rows.length+' graded';
-});
-function saveReview() {
-  const data=JSON.stringify({split:'development',corpus:'CORPUS_ID',rows:decisions()},null,2);
-  const a=document.createElement('a');
-  a.href=URL.createObjectURL(new Blob([data],{type:'application/json'}));
-  a.download='development-decisions.json';
-  a.click();
-  setTimeout(()=>URL.revokeObjectURL(a.href),1000);
-}
-</script>"""
+unhelpful or wrong answer, and <b>abstained</b> when no quote was offered.""",
+    )
+    return Counter(row["draft_grade"] for _, row in rows)
 
 
 if __name__ == "__main__":
