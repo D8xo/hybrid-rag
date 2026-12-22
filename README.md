@@ -8,7 +8,9 @@ The application has a Python CLI, a FastAPI service and a Streamlit client. Sear
 
 ## Measured results
 
-On 200 questions over 250 documentation pages and 11,781 indexed passages, hybrid search found the designated page in the top five results for **192 questions**. BM25 found it for 181. Hybrid MRR@10 was 0.8707, a 9.59% relative gain, with a mean warm retrieval time of 49.92 ms on the test CPU.
+On 200 questions over 250 documentation pages and 11,781 indexed passages, hybrid search found the designated page in the top five results for **192 questions**. BM25 found it for 181. Hybrid MRR@10 was 0.8707, a 9.59% relative gain. The primary five-pass study measured 49.92 ms per warm hybrid request on the test CPU.
+
+A separate [six-method comparison](benchmarks/README.md#six-method-comparison) reproduced those rankings. Hybrid averaged 94 ms in that run. Reranking ten candidates raised MRR@10 to 0.8927 but reduced top-five page hits to 188 and took about two seconds per request. Query rewriting added one net hit to hybrid search and averaged 5.92 seconds including retrieval. Both stages remain optional.
 
 Each question has one provisional page label. These results measure page retrieval. Answer correctness and evidence-level recall require separate judgments. In the unsupported-question audit, the answer model abstained on 17 of 20 questions and selected three irrelevant quotes.
 

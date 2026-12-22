@@ -2,16 +2,20 @@
 
 ## Resume here
 
-**Task 38 is ready for owner review.** 39 of the 40 roadmap items have local implementation and verification, plus the isolated compatibility task. The owner retains all version control and publication. The judgments from Tasks 19–22 need independent review before a new benchmark freeze.
+**Task 39 is ready for owner review.** All 40 roadmap items and the isolated compatibility task have local implementation and verification. The owner retains all version control and publication. The judgments from Tasks 19–22 need independent review before a new benchmark freeze.
 
-**Stopping point, 21 December 2026.** Both [Docker services](README.md#docker) passed local verification. The isolated Compose project, test volume, image tags, temporary build directory and temporary certificate have been removed. Docker Desktop remains running. The Windows corpus and indexes are unchanged.
+**Stopping point, 22 December 2026.** The [six-method comparison](benchmarks/README.md#six-method-comparison) is complete. All 1,200 requests are accounted for. No benchmark process is running. The historical five-pass results remain separate. Review the [request table](benchmarks/comparison/requests.tsv) and [summary](benchmarks/comparison/summary.json). No further implementation task is scheduled.
 
-**Next proposed task — 39.** After owner approval, finish the frozen retrieval comparisons. Preserve the historical benchmark, per-query results, timings, confidence intervals and failures. No Task 39 work was done during Task 38.
+**Local evidence.** Under `%LOCALAPPDATA%\HybridRAG\runs`, preserve `evaluation-rewrites10.partial` (907 original requests through `spark-22`), `evaluation-continuation10.jsonl` (293 requests starting at `spark-15`) and `evaluation-resumed10.json` (the verified combined run). The partial file is historical evidence of the interruption. No work remains in that file. Digests and the timing boundary are recorded in the portable summary.
 
 - Read the local project instructions in `AGENTS.md` before working. The owner alone handles version control and publication. Never access Git or GitHub, even for inspection.
 - Update this file as work proceeds. Keep machine-generated evidence distinct from human review.
 
 ### Final verification
+
+- Task 39 verified the historical manifest, passage digest, index identity, model weights, package versions and seed-42 request order. Each of six methods returned 200 complete records. The 907 original requests and 293 new requests matched the completed report exactly. All 3,200 historical ranked lists for the four methods without rewriting matched the new run.
+- Hybrid found 192 intended pages in the top five and achieved 0.8707 MRR@10, 9.59% above BM25. Reranking achieved the highest MRR@10 (0.8927). Rewriting without reranking found the most intended pages (193) and lowered MRR@10 to 0.8602. Both optional stages exceeded 500 ms on average. No ranking code or labels changed.
+- Verified a byte-identical repeat export, refusal to overwrite, ten paired intervals and per-question failures. All 91 integration-environment tests passed with one existing Starlette/AnyIO warning. The lightweight environment passed 23 focused comparison, reference and audit tests. See [reproduction steps](benchmarks/README.md#reproduce-the-six-method-comparison).
 
 - Task 38 built separate Linux AMD64 API and UI images with Docker Engine 29.10.2. Both ran as UID 1000 and passed `pip check`. The network required a trusted public CA for the CPU PyTorch download. The [optional Compose override](compose.ca.yaml) provides a build-only secret. Verified the default and override configurations and the absence of the secret in both running services.
 - An empty volume produced `ready=false` and HTTP 503 on search. Offline ingestion with the snapshot lock rebuilt 250 cached pages into 11,781 passages and 41,855 BM25 terms. The passage file matched Windows byte for byte. The snapshot JSON matched after normalizing line endings. Both services passed their health checks. Removing and recreating the containers preserved the volume, corpus fingerprint and keyword response.
@@ -60,7 +64,7 @@ The answer audit produced 44 verified quotations and 6 abstentions on 50 develop
 ### Remaining checks
 
 - Tasks 19–22. Draft reviews cover 50 development responses, 200 held-out retrieval results and 20 [unsupported responses](benchmarks/unanswerable_review.tsv). Independent judgments, adjudication of overlap and ambiguity, and a future freeze remain open. See the [integrity report](benchmarks/README.md#benchmark-integrity-and-freeze-decision). The runtime review files under `runs/` are `development-review.html`, `python-pandas-review.html`, `postgres-spark-airflow-review.html` and `unanswerable-review.html`.
-- Task 39. The core retrieval comparison is complete. Rewriting was evaluated on a five-question development pilot. No held-out rewrite scores or independent evidence-level recall are claimed.
+- The benchmark measures known-page retrieval. Independent evidence recall and answer correctness remain unknown. A future evaluation after tuning should use fresh questions and independent judgments.
 - The default Windows environment in the project contains the lightweight API and test dependencies. The separate integration environment in the default runtime folder under `compat-312` contains all extras. Both use the same source package. Keep all local environments and runtime data outside deliverables.
 
 ## Task 01 verification
@@ -153,5 +157,5 @@ A check marks local implementation and verification. Open items have partial evi
 
 ### 9. Final evaluation and documentation
 
-- [ ] 39 (22, 32, 35, 38) — Run frozen comparisons. Preserve per-query results, timings, confidence intervals and failures.
+- [x] 39 (22, 32, 35, 38) — Run frozen comparisons. Preserve per-query results, timings, confidence intervals and failures.
 - [x] 40 (39) — Document architecture, setup, results and limitations. Verify a clean local reproduction.

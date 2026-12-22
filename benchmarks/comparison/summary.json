@@ -1,0 +1,332 @@
+{
+  "unit": "single intended page in the top k passages, provisional labels",
+  "split": "evaluation",
+  "queries": 200,
+  "repeats": 1,
+  "depth": 10,
+  "corpus": "79ea73c81968af68e5a02f2d9b9efff8c267cf43be60ed434224d97b637908e8",
+  "seed": 42,
+  "platform": "Windows-11-10.0.26100-SP0",
+  "processor": "Intel64 Family 6 Model 154 Stepping 4, GenuineIntel",
+  "python": "3.12.10",
+  "packages": {
+    "hybrid-rag": "0.1.0.dev0",
+    "torch": "2.8.0",
+    "faiss-cpu": "1.12.0",
+    "sentence-transformers": "5.1.2",
+    "numpy": "2.2.6"
+  },
+  "threads": {
+    "OMP_NUM_THREADS": "4",
+    "MKL_NUM_THREADS": "4"
+  },
+  "per_source": null,
+  "dataset": "0ebdbc3e96ef4fc156f87798603d47a8bf8f51e553d6347bf439a9bf10e8fd19",
+  "models": {
+    "encoder": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+    "reranker": "233902d25c440f23af6f7d6e94d2946bac0bee0a",
+    "generator": "7ae557604adf67be50417f59c2c2f167def9a775"
+  },
+  "summary": {
+    "bm25": {
+      "recall@5": 0.905,
+      "hit@5": 0.905,
+      "precision@5": 0.18100000000000002,
+      "mrr@10": 0.7945119047619048,
+      "ndcg@10": 0.830356103508371,
+      "requests": 200,
+      "mean_ms": 4.461748999947304,
+      "median_ms": 2.765849998468184,
+      "p95_ms": 7.237100002384977,
+      "p99_ms": 11.336400002619484,
+      "rewrites_used": 0,
+      "candidate_hit@20": 0.98
+    },
+    "dense": {
+      "recall@5": 0.955,
+      "hit@5": 0.955,
+      "precision@5": 0.191,
+      "mrr@10": 0.8401388888888889,
+      "ndcg@10": 0.8738235047373166,
+      "requests": 200,
+      "mean_ms": 93.43039250012225,
+      "median_ms": 79.03685000019323,
+      "p95_ms": 179.11589999857824,
+      "p99_ms": 277.4180999986129,
+      "rewrites_used": 0,
+      "mrr_delta": 0.04562698412698413,
+      "relative_percent": 5.742769095531348,
+      "paired_95_interval": [
+        0.0022916666666666675,
+        0.09072619047619047
+      ],
+      "candidate_hit@20": 0.99
+    },
+    "hybrid": {
+      "recall@5": 0.96,
+      "hit@5": 0.96,
+      "precision@5": 0.192,
+      "mrr@10": 0.8707142857142857,
+      "ndcg@10": 0.8990886278467275,
+      "requests": 200,
+      "mean_ms": 94.17215249994115,
+      "median_ms": 76.43504999941797,
+      "p95_ms": 198.878600000171,
+      "p99_ms": 242.24010000034468,
+      "rewrites_used": 0,
+      "mrr_delta": 0.07620238095238095,
+      "relative_percent": 9.591093663375238,
+      "paired_95_interval": [
+        0.045696428571428575,
+        0.10807142857142857
+      ],
+      "candidate_hit@20": 0.995
+    },
+    "rerank": {
+      "recall@5": 0.94,
+      "hit@5": 0.94,
+      "precision@5": 0.188,
+      "mrr@10": 0.892686507936508,
+      "ndcg@10": 0.9149160066969305,
+      "requests": 200,
+      "mean_ms": 1995.020448500054,
+      "median_ms": 1670.4176999992342,
+      "p95_ms": 3777.5528999991366,
+      "p99_ms": 5183.605700000044,
+      "rewrites_used": 0,
+      "mrr_delta": 0.09817460317460318,
+      "relative_percent": 12.356593096490307,
+      "paired_95_interval": [
+        0.062021825396825395,
+        0.13567460317460317
+      ],
+      "candidate_hit@10": 0.985
+    },
+    "hybrid+rewrite": {
+      "recall@5": 0.965,
+      "hit@5": 0.965,
+      "precision@5": 0.193,
+      "mrr@10": 0.8601785714285715,
+      "ndcg@10": 0.8932482591528897,
+      "requests": 200,
+      "mean_ms": 5922.263483000108,
+      "median_ms": 4739.050049999889,
+      "p95_ms": 12304.128200001287,
+      "p99_ms": 22608.214799998677,
+      "rewrites_used": 114,
+      "mrr_delta": 0.06566666666666666,
+      "relative_percent": 8.265032439802813,
+      "paired_95_interval": [
+        0.03308928571428572,
+        0.09976785714285714
+      ],
+      "candidate_hit@20": 1.0
+    },
+    "rerank+rewrite": {
+      "recall@5": 0.95,
+      "hit@5": 0.95,
+      "precision@5": 0.19,
+      "mrr@10": 0.891811507936508,
+      "ndcg@10": 0.9166079735300829,
+      "requests": 200,
+      "mean_ms": 5452.067635999992,
+      "median_ms": 5003.8094999999885,
+      "p95_ms": 9002.411299999949,
+      "p99_ms": 11569.54399999995,
+      "rewrites_used": 114,
+      "mrr_delta": 0.09729960317460318,
+      "relative_percent": 12.24646258809192,
+      "paired_95_interval": [
+        0.06075198412698413,
+        0.1364861111111111
+      ],
+      "candidate_hit@10": 0.995
+    }
+  },
+  "resumption": {
+    "prefix_sha256": "ddd8c39129b0dbd0f510803e31ebca1497ce272d4fac8c11ef2a6d63a4acde4e",
+    "prefix_requests": 907,
+    "prefix_date": "2026-12-21",
+    "continued_requests": 293,
+    "continuation_start": "2026-12-22T08:14:10-05:00",
+    "interrupted_method": "hybrid+rewrite",
+    "completed_in_method": 107,
+    "warmup_repeated": true,
+    "continuation_end": "2026-12-22T08:40:07-05:00",
+    "continuation_sha256": "46c42084a569c69b2f0f269691fe57afad2dfad82e51a0f22acf4345cf16c52d"
+  },
+  "misses_at_5": {
+    "bm25": [
+      "airflow-17",
+      "airflow-29",
+      "pandas-12",
+      "pandas-21",
+      "pandas-26",
+      "pandas-28",
+      "pandas-36",
+      "pandas-40",
+      "postgres-14",
+      "postgres-17",
+      "postgres-32",
+      "postgres-37",
+      "python-36",
+      "spark-13",
+      "spark-18",
+      "spark-22",
+      "spark-24",
+      "spark-28",
+      "spark-32"
+    ],
+    "dense": [
+      "airflow-29",
+      "airflow-44",
+      "pandas-21",
+      "pandas-28",
+      "pandas-31",
+      "pandas-36",
+      "postgres-17",
+      "postgres-37",
+      "spark-18"
+    ],
+    "hybrid": [
+      "airflow-29",
+      "pandas-26",
+      "pandas-40",
+      "postgres-17",
+      "postgres-37",
+      "python-36",
+      "spark-18",
+      "spark-22"
+    ],
+    "rerank": [
+      "airflow-29",
+      "pandas-12",
+      "pandas-21",
+      "pandas-26",
+      "pandas-36",
+      "postgres-14",
+      "postgres-17",
+      "postgres-37",
+      "python-35",
+      "spark-18",
+      "spark-22",
+      "spark-24"
+    ],
+    "hybrid+rewrite": [
+      "airflow-18",
+      "pandas-26",
+      "pandas-40",
+      "postgres-37",
+      "python-36",
+      "spark-18",
+      "spark-22"
+    ],
+    "rerank+rewrite": [
+      "airflow-18",
+      "pandas-12",
+      "pandas-21",
+      "pandas-26",
+      "pandas-36",
+      "postgres-14",
+      "postgres-37",
+      "spark-18",
+      "spark-22",
+      "spark-24"
+    ]
+  },
+  "comparisons": {
+    "hybrid vs dense": {
+      "mrr_delta": 0.030575396825396825,
+      "relative_percent": 3.639326453014666,
+      "paired_95_interval": [
+        -0.0040218253968253995,
+        0.06567261904761905
+      ],
+      "gained_at_5": [
+        "airflow-44",
+        "pandas-21",
+        "pandas-28",
+        "pandas-31",
+        "pandas-36"
+      ],
+      "lost_at_5": [
+        "pandas-26",
+        "pandas-40",
+        "python-36",
+        "spark-22"
+      ]
+    },
+    "rerank vs hybrid": {
+      "mrr_delta": 0.021972222222222223,
+      "relative_percent": 2.523470968918057,
+      "paired_95_interval": [
+        -0.006158730158730159,
+        0.05085714285714286
+      ],
+      "gained_at_5": [
+        "pandas-40",
+        "python-36"
+      ],
+      "lost_at_5": [
+        "pandas-12",
+        "pandas-21",
+        "pandas-36",
+        "postgres-14",
+        "python-35",
+        "spark-24"
+      ]
+    },
+    "hybrid+rewrite vs hybrid": {
+      "mrr_delta": -0.010535714285714285,
+      "relative_percent": -1.2100082034454471,
+      "paired_95_interval": [
+        -0.03258333333333333,
+        0.008261904761904762
+      ],
+      "gained_at_5": [
+        "airflow-29",
+        "postgres-17"
+      ],
+      "lost_at_5": [
+        "airflow-18"
+      ]
+    },
+    "rerank+rewrite vs rerank": {
+      "mrr_delta": -0.0008749999999999998,
+      "relative_percent": -0.0980187324688718,
+      "paired_95_interval": [
+        -0.016291666666666666,
+        0.011833333333333335
+      ],
+      "gained_at_5": [
+        "airflow-29",
+        "postgres-17",
+        "python-35"
+      ],
+      "lost_at_5": [
+        "airflow-18"
+      ]
+    },
+    "rerank+rewrite vs hybrid+rewrite": {
+      "mrr_delta": 0.031632936507936506,
+      "relative_percent": 3.677484833806195,
+      "paired_95_interval": [
+        0.002680555555555555,
+        0.06162698412698413
+      ],
+      "gained_at_5": [
+        "pandas-40",
+        "python-36"
+      ],
+      "lost_at_5": [
+        "pandas-12",
+        "pandas-21",
+        "pandas-36",
+        "postgres-14",
+        "spark-24"
+      ]
+    }
+  },
+  "different_rewrites": [],
+  "run_sha256": "f892ac6d7ebd2b4b5801b3191164c8920f7de948e7e236f45054049cc489844c"
+}

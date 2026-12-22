@@ -49,7 +49,7 @@ Development measurements used the first question per source and one pass per set
 | Hybrid with optional rewriting | 5/5 | 0.8500 | 3.38 s |
 | Rewriting plus 10-candidate reranking | 4/5 | 0.8286 | 4.32 s |
 
-The final rewrite check used expansions on four of the five questions. Query rewriting and reranking remain opt-in. Neither rewriting configuration received a full held-out run. Keep the lightweight BM25 default for the CLI and API. The UI selects hybrid search when ML assets are available. In development, both dense and hybrid search found 47 of 50 designated pages, and the latter kept at least 9 of 10 for every source.
+The development rewrite check used expansions on four of the five questions. In development, both dense and hybrid search found 47 of 50 designated pages, and hybrid kept at least 9 of 10 for every source. The [six-method comparison](#six-method-comparison) evaluates both rewriting configurations on all 200 original evaluation questions.
 
 An additional single pass on the 200 evaluation questions reranked ten hybrid candidates. MRR@10 rose to 0.8927 (+12.36% vs BM25). Intended-page Hit@5 was 188/200 (94.0%), four fewer than hybrid alone. Mean retrieval time was 1,032 ms and p95 was 1,231 ms. The higher reciprocal rank came at a cost in top-five coverage and latency. This configuration exceeded the 500 ms target. The API's optional reranker uses a wider default shortlist of 20. The recorded trial used 10 explicitly.
 
@@ -60,6 +60,51 @@ BM25 supplied the five best passages to the local extractive answer path. On 50 
 ### Environment and evidence
 
 The machine used an Intel Core i5-1245U on Windows 11 x64, Python 3.12.10, PyTorch 2.8.0 CPU, FAISS CPU 1.12.0, Sentence Transformers 5.1.2 and NumPy 2.2.6. OpenMP and MKL were set to four threads. See [aggregate results](results.json) and [per-question intended-page ranks](page_ranks.tsv). A dash in the ranks table means the page was absent within the recorded cutoff. No downloaded passages or model binaries are included.
+
+## Six-method comparison
+
+**Hybrid RRF offers the best balance for interactive search on this CPU.** Of the methods averaging under 500 ms, hybrid had the most top-five page hits and the highest MRR@10. BM25 remains a useful default for the CLI and API without model files. The UI selects hybrid when the assets are available. Reranking and rewriting remain optional.
+
+This separate run used the same 200 evaluation questions and provisional page labels on 21–22 December 2026. Each method ran once per question in seed-42 order. The reranker considered ten candidates. The original question always participated in retrieval. No answer generation was timed.
+
+| Retrieval method | Page Hit@5 | Page at rank 1 | MRR@10 | MRR gain vs BM25 | Mean ms | p95 ms |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| BM25 | 181/200 (90.5%) | 142 | 0.7945 | — | 4.46 | 7.24 |
+| Semantic | 191/200 (95.5%) | 150 | 0.8401 | +5.74% | 93.43 | 179.12 |
+| Hybrid RRF | 192/200 (96.0%) | 160 | 0.8707 | +9.59% | 94.17 | 198.88 |
+| Hybrid + reranking | 188/200 (94.0%) | 169 | 0.8927 | +12.36% | 1,995.02 | 3,777.55 |
+| Hybrid + rewriting | 193/200 (96.5%) | 157 | 0.8602 | +8.27% | 5,922.26 | 12,304.13 |
+| Hybrid + rewriting + reranking | 190/200 (95.0%) | 168 | 0.8918 | +12.25% | 5,452.07 | 9,002.41 |
+
+### What each stage changed
+
+The intervals below describe **absolute** MRR@10 differences from paired resampling of question IDs. The gains in the first table are relative percentages. A top-five gain means the target page entered the first five passages. A loss means it dropped out.
+
+| Change | Top-five gains / losses | MRR change | Paired 95% interval |
+| --- | ---: | ---: | ---: |
+| BM25 to hybrid | 11 / 0 | +0.0762 | +0.0457 to +0.1081 |
+| Semantic to hybrid | 5 / 4 | +0.0306 | −0.0040 to +0.0657 |
+| Add reranking to hybrid | 2 / 6 | +0.0220 | −0.0062 to +0.0509 |
+| Add rewriting to hybrid | 2 / 1 | −0.0105 | −0.0326 to +0.0083 |
+| Add rewriting to reranked hybrid | 3 / 1 | −0.0009 | −0.0163 to +0.0118 |
+| Add reranking to rewritten hybrid | 2 / 5 | +0.0316 | +0.0027 to +0.0616 |
+
+Reranking placed the target first on nine more questions overall than hybrid alone, but reduced top-five coverage by four. Its MRR advantage over hybrid is uncertain because the interval includes zero. The maximum possible relative improvement from the measured BM25 baseline is 25.86%, even for a perfect MRR of 1. The original 39.3% goal is unreachable with that baseline.
+
+Both rewrite modes accepted the same expansions for 114 questions. The other 86 used the original query alone and reproduced their respective rankings without rewriting. The log does not distinguish rejected or unchanged expansions from generation errors. Neither paired interval for adding rewriting shows a clear MRR improvement.
+
+- On `airflow-29`, the pools guide rose from rank 20 to rank 3. On `postgres-17`, the multiversion concurrency control introduction moved from outside the first 20 to rank 3.
+- On `airflow-18`, the question asks how to create one task per item returned upstream. The rewrite emphasized scheduling a single task. The dynamic task mapping guide fell from rank 1 to rank 10.
+
+These results quantify known-page retrieval. The provisional labels and the [open review decisions](#decisions-for-a-future-version) still limit conclusions about evidence recall or answer quality. This comparison reuses the original test set and does not create a new independently judged benchmark.
+
+### Timing and audit trail
+
+The first session stopped after 907 requests. The second verified the original file checksum, seeded order, chunk IDs and scores, then warmed the interrupted method again and completed 293 requests. All 1,200 records appear exactly once. The original five-pass study remains separate. The four methods without rewriting reproduced every recorded ordered list of chunk IDs from the earlier runs.
+
+Hybrid with rewriting averaged 7,361 ms over 107 questions in the first session and 4,267 ms over 93 different questions in the second. The combined rewrite and rerank method ran entirely in the second session. The lower overall mean for the combined method cannot establish that reranking saves time. Question mix, machine load and session order can affect these measurements. The original five-pass hybrid mean was 49.92 ms, compared with 94.17 ms here.
+
+The [request table](comparison/requests.tsv) links each question to its first returned page, intended-page rank, rewrite use, timing, execution order and session. A dash in the rank column means the target was absent from the first 20 passages, or the first 10 for reranked results. A dash in the rewrite column means the stage was disabled. The [summary](comparison/summary.json) lists every top-five miss, paired changes, timing percentiles, environment and file digests. See [reproduction steps](#reproduce-the-six-method-comparison).
 
 ## Development evidence review
 
@@ -287,12 +332,31 @@ $env:TOKENIZERS_PARALLELISM = "false"
 
 The report command prints aggregate results and writes a review sheet once. Look in the runtime directory under `runs/` for JSON records of the first 20 chunk IDs, query expansions, per-query metrics and timing. The answer audit logs selected quotes and original links in a separate JSONL file. Keep these generated files local. A `.partial` file indicates an incomplete run and must never be reported as complete.
 
+### Reproduce the six-method comparison
+
+Use a fresh run name and an unused export directory. Run the following from the project root with the ML dependencies, pinned models and both indexes available. On this Windows machine the integration interpreter is in the default runtime directory. Set `$python` to your own virtual environment if needed.
+
+```powershell
+$runtime = if ($env:HYBRID_RAG_HOME) { $env:HYBRID_RAG_HOME } else { Join-Path $env:LOCALAPPDATA 'HybridRAG' }
+$python = Join-Path $env:LOCALAPPDATA 'HybridRAG\compat-312\Scripts\python.exe'
+$env:OMP_NUM_THREADS = '4'
+$env:MKL_NUM_THREADS = '4'
+$env:TOKENIZERS_PARALLELISM = 'false'
+$env:HF_HUB_OFFLINE = '1'
+$name = 'my-six-method-run'
+& $python -I -B -m hybrid_rag.cli benchmark --name $name --split evaluation --modes bm25 dense hybrid rerank hybrid+rewrite rerank+rewrite --depth 10 --repeats 1
+if ($LASTEXITCODE -ne 0) { throw 'Benchmark incomplete' }
+& $python -I -B -m hybrid_rag.comparison --run (Join-Path $runtime "runs\$name.json") --output (Join-Path $runtime "runs\$name-report")
+```
+
+The exporter checks the reference manifest, corpus, model revisions, question order and per-query metrics. It reconstructs each page rank from the returned chunk IDs and checks the ten candidates before and after reranking when the query expansions match. The two portable files omit passage text and raw model output. To check the published tables with the lightweight environment, run `.\.venv\Scripts\python.exe -I -B -m pytest -q tests/test_comparison.py` from the project root.
+
 ## Measurement definitions
 
 - **Hit@5** counts the fraction of questions where any of the first five passages belongs to the intended page. Multiple passages from the same page occupy separate ranks. Repeats never earn extra credit.
 - **MRR@10** averages the reciprocal of the first matching rank, scoring zero beyond ten. Relative improvement divides the paired change by the BM25 mean. The 95% interval covers the absolute MRR difference and uses 2,000 paired bootstrap resamples over question IDs with seed 42. It describes sampling variation on this dataset, not uncertainty in the labels.
 - **Recall@5** equals Hit@5 here because there is exactly one designated page. **Evidence Recall@5 remains unknown.** Comprehensive relevance judgments must identify every relevant evidence unit and map it to matching chunks first. Precision@5, nDCG@10 and candidate coverage are recorded for diagnostics. At rerank depth 10 only 10 passages are available to the reported coverage metric.
-- **Retrieval time** uses a monotonic high-resolution timer. It includes tokenization, optional rewriting, embedding, search, fusion and reranking when enabled. Each mode has a separate warm-up. Five seeded passes use the same permutation across modes for each pass. The requests are sequential. There is no query-result cache. Timings exclude loading, HTTP, UI rendering and answer generation.
+- **Retrieval time** uses a monotonic high-resolution timer. It includes tokenization, optional rewriting, embedding, search, fusion and reranking when enabled. Each mode has a separate warm-up. The primary study uses five seeded passes. The six-method comparison uses one pass. All methods follow the same question order within each pass. The requests are sequential. There is no query-result cache. Timings exclude loading, HTTP, UI rendering and answer generation.
 - **Answer validation** checks quote text and citation identity against the retrieved chunks. Reading the source is still necessary to determine whether it answers the question. Unsupported cases are scored separately from answerable questions.
 
 ## Review and extend
